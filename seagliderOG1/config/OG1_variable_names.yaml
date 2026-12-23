@@ -46,6 +46,7 @@ conductivity_raw: CNDC_RAW
 salinity: PSAL
 ctd_density: DENSITY
 density_insitu: DENSITY
+density: POTDENS0
 profile_index: PROFILE_NUMBER
 divenum: dive_number
 platform: PLATFORM_MODEL

@@ -26,7 +26,6 @@ Variable names should be capitalized. | Variable codaTODO_timeouts_a should be c
 Variable names should be capitalized. | Variable codaTODO_timeouts_b should be capitalized: CODATODO_TIMEOUTS_B
 Variable names should be capitalized. | Variable codaTODO_uncompensated_O2 should be capitalized: CODATODO_UNCOMPENSATED_O2
 Variable names should be capitalized. | Variable conservative_temperature should be capitalized: CONSERVATIVE_TEMPERATURE
-Variable names should be capitalized. | Variable density should be capitalized: DENSITY
 Variable names should be capitalized. | Variable depth_avg_curr_east_gsm should be capitalized: DEPTH_AVG_CURR_EAST_GSM
 Variable names should be capitalized. | Variable depth_avg_curr_error should be capitalized: DEPTH_AVG_CURR_ERROR
 Variable names should be capitalized. | Variable depth_avg_curr_north_gsm should be capitalized: DEPTH_AVG_CURR_NORTH_GSM

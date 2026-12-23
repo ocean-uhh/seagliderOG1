@@ -33,14 +33,38 @@ __all__ = [
 # Version of the conversion-record layout; bump when a reader would misread the old one.
 RECORD_SCHEMA = 1
 
-# OG1 serialisation for datetime variables: float64 seconds using the canonical OG1 time
-# units (defined once in tools), so the written file matches encode_times_og1 instead of
-# silently overriding it.
-_TIME_ENCODING = {
-    "units": tools.OG1_TIME_UNITS,
-    "calendar": tools.OG1_TIME_CALENDAR,
-    "dtype": "float64",
-}
+# OG1 serialisation for datetime variables: float64 seconds in the canonical OG1 time units
+# (defined once in tools). The writer encodes them itself: left to xarray, the units string
+# is rewritten from "...Z" to "...+00:00".
+
+
+def _encode_time(da: xr.DataArray, var_name: str) -> xr.Variable:
+    """Return a datetime variable as float64 seconds since 1970-01-01 UTC.
+
+    Parameters
+    ----------
+    da : xarray.DataArray
+        A ``datetime64`` variable.
+    var_name : str
+        The variable's name. ``TIME`` is the measurement axis and has no missing value, so it
+        gets no ``_FillValue``; every other time variable (``TIME_GPS``, ...) gets NaN.
+
+    Returns
+    -------
+    xarray.Variable
+        The same values as float64 seconds (NaT as NaN), with ``units`` and ``calendar`` in
+        its attributes and ``dtype``/``_FillValue`` in its encoding.
+    """
+    values = np.asarray(da.values, dtype="datetime64[ns]")
+    encoded = np.where(np.isnat(values), np.nan, values.astype("int64") / 1e9)
+    attrs = {k: v for k, v in da.attrs.items() if k not in ("units", "calendar")}
+    attrs["units"] = tools.OG1_TIME_UNITS
+    attrs["calendar"] = tools.OG1_TIME_CALENDAR
+    encoding = {
+        "dtype": "float64",
+        "_FillValue": None if var_name == "TIME" else np.nan,
+    }
+    return xr.Variable(da.dims, encoded, attrs, encoding)
 
 
 # Encoding entries that carry data semantics (missing-value sentinel, packing) and
@@ -135,14 +159,14 @@ def write(
     ds.attrs["tracking_id"] = str(uuid.uuid4())
     record_attribute_sources(ds.attrs, ["tracking_id"], "derived")
 
+    for var_name in [
+        n for n, v in ds.variables.items() if np.issubdtype(v.dtype, np.datetime64)
+    ]:
+        ds[var_name] = _encode_time(ds[var_name], var_name)
     encoding = _compression_encoding(ds)
     for name, var in ds.variables.items():
-        if np.issubdtype(var.dtype, np.datetime64):
-            # Drop units/calendar from attrs so they cannot conflict with the
-            # explicit time encoding applied on write.
-            var.attrs.pop("units", None)
-            var.attrs.pop("calendar", None)
-            encoding.setdefault(name, {}).update(_TIME_ENCODING)
+        if var.attrs.get("units") == tools.OG1_TIME_UNITS:
+            encoding.setdefault(name, {}).update(var.encoding)
     _set_coordinates(ds)
 
     ds.to_netcdf(path, encoding=encoding, format="NETCDF4", engine="netcdf4")

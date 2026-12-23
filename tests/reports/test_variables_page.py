@@ -79,15 +79,9 @@ def test_qc_flag_count_differs_on_the_shared_axis(sg271):
 
 
 def test_derived_variables_list_inputs_or_say_not_recorded(sg271):
-    """POTDENS0 lists its inputs; PHASE's are not in the ledger, so it says so instead."""
+    """LATITUDE_GPS lists its input; PHASE's are not in the ledger, so it says so instead."""
     by_name = sg271[3]
-    assert by_name["POTDENS0"]["inputs"] == [
-        "ctd_pressure",
-        "latitude",
-        "longitude",
-        "salinity",
-        "temperature",
-    ]
+    assert by_name["LATITUDE_GPS"]["inputs"] == ["log_gps_lat"]
     phase = by_name["PHASE"]
     assert phase["inputs"] is None
     assert {"kind": "gap", "text": "inputs not recorded"} in phase["marks"]

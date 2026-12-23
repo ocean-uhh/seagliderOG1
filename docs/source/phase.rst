@@ -165,8 +165,9 @@ Three OG1 variables follow from ``PHASE``, with the OG1 definitions written into
    One number per run of descent (2) or ascent (1) data points, from 1, in time order. Every other
    data point — surfacing, inflection, parking, unknown — is -9999, so the apogee and the surface
    belong to no profile. On the samples, profile 2n-1 is dive n's descent and 2n its ascent.
-``PROFILE_DIRECTION`` (byte, ``_FillValue`` 0)
-   1 on descent data points, -1 on ascent data points, 0 elsewhere.
+``PROFILE_DIRECTION`` (byte, ``_FillValue`` -127)
+   1 on descent data points, -1 on ascent data points, 0 elsewhere. 0 is a value, so the fill is
+   outside -1/0/1.
 ``SEGMENT_NUMBER`` (``_FillValue`` -9999)
    1 from the first data point, +1 each time the glider enters surfacing: a segment is a surface
    interval and the dive after it.

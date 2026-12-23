@@ -63,7 +63,7 @@ The steps
 #. **Concatenate** the dives on ``N_MEASUREMENTS`` and sort by ``TIME``.
    *Page:* Conversion (summary).
 
-#. **TEOS-10 variables.** Add ``POTDENS0`` when the basestation did not write it (and ``PSAL``
+#. **TEOS-10 variables.** Add ``POTDENS0`` when the basestation wrote no ``density`` (and ``PSAL``
    from conductivity when the file has no salinity). See `Derived TEOS-10 variables`_.
    *Pages:* Variables (the derived variables, with their inputs); Basestation (salinity).
 
@@ -144,8 +144,9 @@ recommends variables to drop where OG1 defines the name for a different quantity
 Derived TEOS-10 variables
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-After the dives are concatenated, the converter adds the TEOS-10 variables OG1 names that the
-basestation file does not carry, computed per sample with `gsw <https://teos-10.github.io/GSW-Python/>`_:
+The basestation's ``density`` (potential density referenced to 0 dbar) is written as ``POTDENS0``,
+as the basestation computed it. After the dives are concatenated, the converter adds the TEOS-10
+variables OG1 names that the basestation file does not carry, computed per sample with `gsw <https://teos-10.github.io/GSW-Python/>`_:
 
 .. list-table::
    :header-rows: 1
@@ -159,7 +160,7 @@ basestation file does not carry, computed per sample with `gsw <https://teos-10.
    * - ``POTDENS0``
      - ``gsw.sigma0(SA, CT) + 1000`` kg m-3, with ``SA = gsw.SA_from_SP(PSAL, PRES, LONGITUDE,
        LATITUDE)`` and ``CT = gsw.CT_from_t(SA, TEMP, PRES)``
-     - always, unless already present
+     - only when the basestation wrote no ``density``
 
 Absolute Salinity (SA) and Conservative Temperature (CT) are computed on the way to ``POTDENS0``
 but not written: ``PSAL`` is the salinity an OG1 file carries, as TEOS-10 recommends archiving
@@ -185,12 +186,12 @@ basestation's corrected ``salinity``; the conversion page compares it with salin
 GPS data
 ~~~~~~~~
 
-GPS fixes are **appended to the dataset as extra rows along** ``N_MEASUREMENTS`` (increasing its
-length), not interpolated onto the measurement times:
+Each GPS fix is one data point on ``N_MEASUREMENTS``, not interpolated onto the measurement times:
 
 * ``LATITUDE_GPS``, ``LONGITUDE_GPS`` and ``TIME_GPS`` hold the fix values, non-NaN only at the
-  appended GPS rows;
-* the dataset is sorted by ``TIME`` after the fixes are added.
+  fix data points;
+* ``LATITUDE`` and ``LONGITUDE`` take the fix position where they are missing; ``DEPTH`` stays
+  missing there, as no pressure was measured at the fix.
 
 Sensors, global attributes and QC
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

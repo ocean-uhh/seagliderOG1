@@ -168,12 +168,31 @@ def test_time_units_canonical(tmp_path: pathlib.Path) -> None:
     assert tools.OG1_TIME_UNITS == "seconds since 1970-01-01T00:00:00Z"
     with netCDF4.Dataset(out) as nc:
         v = nc.variables["time"]
-        # xarray normalises the trailing Z to +00:00; both are ISO UTC. The old writer
-        # emitted "seconds since 1970-01-01 00:00:00" (space, no zone) with calendar
-        # "standard" -- assert the ISO form and gregorian instead.
-        assert "1970-01-01T00:00:00" in v.getncattr("units")
+        # The writer encodes time itself, so the units are written exactly as OG1 gives
+        # them (left to xarray, "...Z" became "...+00:00").
+        assert v.getncattr("units") == tools.OG1_TIME_UNITS
         assert v.getncattr("calendar") == "gregorian"
         assert v.dtype == np.dtype("float64")
+        assert v[:].tolist() == [1577836800.0, 1577923200.0, 1578009600.0]
+
+
+def test_time_has_no_fill_and_other_times_keep_nan(tmp_path: pathlib.Path) -> None:
+    """TIME, the measurement axis, is written without a _FillValue; another time variable
+    keeps NaN as its fill, and a NaT reads back as missing."""
+    times = np.array(["2020-01-01", "2020-01-02"], dtype="datetime64[ns]")
+    gps = np.array(["2020-01-01", "NaT"], dtype="datetime64[ns]")
+    ds = xr.Dataset(
+        {"TIME_GPS": ("N_MEASUREMENTS", gps)},
+        coords={"TIME": ("N_MEASUREMENTS", times)},
+    )
+    out = tmp_path / "out.nc"
+    writers.write(ds, str(out))
+    with netCDF4.Dataset(out) as nc:
+        assert "_FillValue" not in nc.variables["TIME"].ncattrs()
+        assert np.isnan(nc.variables["TIME_GPS"].getncattr("_FillValue"))
+    with xr.open_dataset(out, engine="netcdf4") as back:
+        np.testing.assert_array_equal(back["TIME"].values, times)
+        assert np.isnat(back["TIME_GPS"].values[1])
 
 
 def test_preserves_integer_fill_value(tmp_path: pathlib.Path) -> None:

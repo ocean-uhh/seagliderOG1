@@ -134,7 +134,12 @@ def add_profiles(ds: xr.Dataset) -> xr.Dataset:
     number, direction, segment = _phase.profiles(phase)
     for name, values, attrs, fill in (
         ("PROFILE_NUMBER", number, _phase.PROFILE_NUMBER_ATTRS, _phase.NUMBER_FILL),
-        ("PROFILE_DIRECTION", direction, _phase.PROFILE_DIRECTION_ATTRS, 0),
+        (
+            "PROFILE_DIRECTION",
+            direction,
+            _phase.PROFILE_DIRECTION_ATTRS,
+            _phase.DIRECTION_FILL,
+        ),
         ("SEGMENT_NUMBER", segment, _phase.SEGMENT_NUMBER_ATTRS, _phase.NUMBER_FILL),
     ):
         # The OG1 attributes from the configuration (long_name, units, vocabulary), then the
@@ -269,10 +274,19 @@ def convert_qc_flags(dsa: xr.Dataset, qc_name: str) -> xr.Dataset:
         # a _FillValue left in attrs, and xarray rejects _FillValue in attrs on write.
         dsa[qc_name].encoding.pop("_FillValue", None)
         dsa[qc_name].attrs.pop("_FillValue", None)
-        # Seaglider default flag_meanings were prefixed with 'QC_'. Remove this prefix.
-        if "flag_meaning" in dsa[qc_name].attrs:
-            flag_meaning = dsa[qc_name].attrs["flag_meaning"]
-            dsa[qc_name].attrs["flag_meaning"] = flag_meaning.replace("QC_", "")
+        # The basestation writes flag_meanings with a 'QC_' prefix on each word and
+        # flag_values as one string ('0 1 2 ...'); CF wants the bare meanings and the values
+        # in the flag variable's own type.
+        qc_attrs = dsa[qc_name].attrs
+        if "flag_meanings" in qc_attrs:
+            qc_attrs["flag_meanings"] = " ".join(
+                word.removeprefix("QC_")
+                for word in str(qc_attrs["flag_meanings"]).split()
+            )
+        if isinstance(qc_attrs.get("flag_values"), str):
+            qc_attrs["flag_values"] = np.array(
+                [int(v) for v in qc_attrs["flag_values"].split()], dtype="int8"
+            )
         # The parent variable may be absent: an orphan QC, or a numbered name like
         # 'TEMP_QC2' whose 'TEMP_' parent does not exist (qc_name[:-3] strips only the
         # '_QC' suffix). Guard before dereferencing dsa[var_name].

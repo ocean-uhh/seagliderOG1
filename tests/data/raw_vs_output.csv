@@ -30,15 +30,15 @@ values kept,sg271,CNDC,conductivity,count,,,0,ok
 values kept,sg005,CNDC,conductivity,count,,,0,ok
 values kept,sg271,PSAL,salinity,count,,,0,ok
 values kept,sg005,PSAL,salinity,count,,,0,ok
-values kept,sg271,DEPTH,ctd_depth,count,,,0,known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes
-values kept,sg005,DEPTH,ctd_depth,count,,,0,known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes
+values kept,sg271,DEPTH,ctd_depth,count,,,0,ok
+values kept,sg005,DEPTH,ctd_depth,count,,,0,ok
 gps fixes,sg271,TIME_GPS,log_gps_time,gps_fixes,,,0,ok
 gps fixes,sg005,TIME_GPS,log_gps_time,gps_fixes,,,0,ok
 gps latitude,sg271,LATITUDE_GPS,log_gps_lat,equal,1,log_gps_time,1e-7,ok
 gps latitude,sg005,LATITUDE_GPS,log_gps_lat,equal,1,log_gps_time,1e-7,ok
 gps longitude,sg271,LONGITUDE_GPS,log_gps_lon,equal,1,log_gps_time,1e-7,ok
 gps longitude,sg005,LONGITUDE_GPS,log_gps_lon,equal,1,log_gps_time,1e-7,ok
-depth at fixes,sg271,DEPTH,,missing_at_fixes,,,0,known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes
-depth at fixes,sg005,DEPTH,,missing_at_fixes,,,0,known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes
-profile direction,sg271,PROFILE_DIRECTION,,no_missing_on_read,,,0,known: fix/data-correctness — 0 is a value; the fill must be outside -1/0/1
-profile direction,sg005,PROFILE_DIRECTION,,no_missing_on_read,,,0,known: fix/data-correctness — 0 is a value; the fill must be outside -1/0/1
+depth at fixes,sg271,DEPTH,,missing_at_fixes,,,0,ok
+depth at fixes,sg005,DEPTH,,missing_at_fixes,,,0,ok
+profile direction,sg271,PROFILE_DIRECTION,,no_missing_on_read,,,0,ok
+profile direction,sg005,PROFILE_DIRECTION,,no_missing_on_read,,,0,ok

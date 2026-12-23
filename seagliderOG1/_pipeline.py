@@ -1205,6 +1205,13 @@ INTEGER_VARIABLES: dict[str, type] = {
     "VBD_MIN_CNTS": np.int16,
 }
 
+#: float32 holds every integer exactly up to 2**24; above it, its spacing exceeds 1 unit.
+FLOAT32_EXACT_LIMIT = 2.0**24
+
+#: A ``lat``/``lon`` name part (``log_gps_lat``, ``GPS_lon``): positions where float32
+#: (about 1 m at these magnitudes) is too coarse.
+_GPS_POSITION_PART = re.compile(r"(^|_)(lat|lon)(_|$)")
+
 
 def find_best_dtype(var_name: str, da: xr.DataArray) -> type:
     """Determine the optimal data type for a variable based on its name and values.
@@ -1227,8 +1234,11 @@ def find_best_dtype(var_name: str, da: xr.DataArray) -> type:
     - QC variables (name ending in ``qc``, case-insensitive) use int8
     - Time variables keep original dtype
     - Named integer variables (``INTEGER_VARIABLES``) use their fixed integer type
-    - Already-integer variables are downsized to the smallest type that holds their range
-    - Float64 variables are converted to float32
+    - Already-integer variables are downsized to the smallest type that holds their minimum
+      and maximum, with the type's largest value left free for the fill
+    - Float64 variables are converted to float32, except GPS positions (a name with a
+      ``lat``/``lon`` part) and values of magnitude :data:`FLOAT32_EXACT_LIMIT` or more
+      (epoch seconds and the like), where float32 would lose more than one unit
 
     """
     input_dtype = da.dtype.type
@@ -1242,11 +1252,19 @@ def find_best_dtype(var_name: str, da: xr.DataArray) -> type:
     if var_name in INTEGER_VARIABLES:
         return INTEGER_VARIABLES[var_name]
     if "int" in str(input_dtype):
-        if np.nanmax(da.values) < 2**15:
-            return np.int16
-        if np.nanmax(da.values) < 2**31:
-            return np.int32
+        if da.size == 0:
+            return input_dtype
+        low, high = np.nanmin(da.values), np.nanmax(da.values)
+        for candidate in (np.int16, np.int32):
+            # The largest value is the fill (set_fill_value), so it must not be data.
+            if np.iinfo(candidate).min <= low and high < np.iinfo(candidate).max:
+                return candidate
+        return input_dtype
     if input_dtype == np.float64:
+        if _GPS_POSITION_PART.search(name):
+            return input_dtype
+        if da.size and np.nanmax(np.abs(da.values), initial=0.0) >= FLOAT32_EXACT_LIMIT:
+            return input_dtype
         return np.float32
     return input_dtype
 
