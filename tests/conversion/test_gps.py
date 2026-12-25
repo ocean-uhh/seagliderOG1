@@ -57,7 +57,7 @@ def _sg004_dir(dev_data, tmp_path, *, shift_lon=False):
 
 def test_gps_fix_is_one_data_point_lossless():
     """Each GPS fix is one data point: the OG1 *_GPS variables and the surface position/depth
-    sit on the merged gps_info data point, not an appended copy.
+    sit on the merged gps_info data point, not an appended copy; DEPTH stays missing there.
 
     Before the collapse a fix made two data points at the same TIME: a gps_info one carrying
     log_gps_* and an appended one carrying *_GPS. Now they are one, so the (lat & lon)-finite
@@ -81,10 +81,11 @@ def test_gps_fix_is_one_data_point_lossless():
     # (disjoint before the collapse, which appended a second copy per fix).
     assert np.array_equal(mask, time_gps_finite)
 
-    # The fix's surface position and depth are filled from the fix.
+    # The fix's surface position is filled from the fix; its depth is not invented (no
+    # pressure was measured there).
     assert np.allclose(ds["LATITUDE"].values[mask], ds["log_gps_lat"].values[mask])
     assert np.allclose(ds["LONGITUDE"].values[mask], ds["log_gps_lon"].values[mask])
-    assert np.all(ds["DEPTH"].values[mask] == 0)
+    assert not np.any(ds["DEPTH"].values[mask] == 0)
     # The OG1 GPS variables carry the fix.
     assert np.allclose(ds["LATITUDE_GPS"].values[mask], ds["log_gps_lat"].values[mask])
     assert np.allclose(ds["LONGITUDE_GPS"].values[mask], ds["log_gps_lon"].values[mask])

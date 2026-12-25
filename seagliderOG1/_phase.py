@@ -547,6 +547,9 @@ SEGMENT_NUMBER_ATTRS = {
 }
 #: _FillValue of PROFILE_NUMBER and SEGMENT_NUMBER (OG1).
 NUMBER_FILL = -9999
+#: _FillValue of PROFILE_DIRECTION: outside -1/0/1, since 0 (neither descending nor ascending)
+#: is a value.
+DIRECTION_FILL = -127
 
 
 def profiles(phase: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

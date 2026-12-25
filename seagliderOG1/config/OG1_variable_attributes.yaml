@@ -311,6 +311,7 @@ POTDENS0:
   long_name: Potential density of water body at surface
   standard_name: sea_water_potential_density
   units: kg m-3
+  comment: potential density referenced to 0 dbar, as computed by the basestation
   observation_type: calculated
   sources: salinity temperature pressure
   valid_min: 1000
@@ -338,7 +339,7 @@ DENSITY:
   long_name: The mass of a unit volume of any body of fresh or salt water
   standard_name: sea_water_density
   units: kg m-3
-  comment: raw, uncorrected salinity
+  comment: in-situ density, as computed by the basestation
   observation_type: calculated
   sources: salinity temperature pressure
   valid_min: 1000

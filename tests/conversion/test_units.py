@@ -142,8 +142,8 @@ def test_sg271_sigtheta_already_correct_left_unchanged(sg271):
 
 
 def test_sg271_gsw_sigma0_not_mapped_to_potdens0(sg271):
-    """gsw_sigma0 is the anomaly and passes through; POTDENS0 is derived, not renamed from it."""
-    assert "original_name" not in sg271["POTDENS0"].attrs
+    """gsw_sigma0 is the anomaly and passes through; POTDENS0 is the basestation's `density`."""
+    assert sg271["POTDENS0"].attrs["original_name"] == "density"
     assert 1020 <= float(np.nanmedian(sg271["POTDENS0"].values)) <= 1030
     assert "gsw_sigma0" in sg271
     assert 20 <= _median(sg271, "gsw_sigma0") <= 35
@@ -164,11 +164,11 @@ def test_sg005_sigma_theta_out_of_range_left_as_is(sg005):
     assert sg005["SIGTHETA"].attrs["original_units"] == "g/m^3"
 
 
-def test_passthrough_density_relabelled(sg271):
-    """The unmapped, passed-through `density` gets the same label fix; its value is unchanged."""
-    assert sg271["density"].attrs["units"] == "kg m-3"
-    assert sg271["density"].attrs["original_units"] == "g/m^3"
-    assert 1020 <= _median(sg271, "density") <= 1035
+def test_basestation_density_relabelled(sg271):
+    """`density`, written as POTDENS0, gets the same label fix; its value is unchanged."""
+    assert sg271["POTDENS0"].attrs["units"] == "kg m-3"
+    assert sg271["POTDENS0"].attrs["original_units"] == "g/m^3"
+    assert 1020 <= _median(sg271, "POTDENS0") <= 1035
 
 
 def test_no_density_family_left_mislabelled(sg271, sg005):

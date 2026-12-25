@@ -8,6 +8,19 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `DEPTH` is missing, not 0, at GPS fixes, where no pressure was measured (#TBD).
+- `PROFILE_DIRECTION` `_FillValue` is -127, not 0, so 0 (neither descending nor ascending) reads back as a value (#TBD).
+- The basestation's `density` is written as `POTDENS0`; TEOS-10 `POTDENS0` only when the basestation wrote none (#TBD).
+- QC `flag_meanings` lose the `QC_` prefix and `flag_values` are int8, not a string (#TBD).
+
+### Fixed
+
+- Time units are written `seconds since 1970-01-01T00:00:00Z`, and `TIME` has no `_FillValue` (#TBD).
+- Integers are narrowed only when the type holds their minimum as well as their maximum; GPS positions and values of 2**24 or more stay float64 (#TBD).
+- `DENSITY` comment says in-situ density, not "raw, uncorrected salinity" (#TBD).
+
 ## [0.3.1] - 2026-11-11
 
 ### Added

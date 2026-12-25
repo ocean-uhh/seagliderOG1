@@ -30,34 +30,43 @@ def sg271_og1(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
 # --- TEOS-10 ------------------------------------------------------------------------------
 
 
-def test_potdens0_matches_the_basestation_sigma0(sg271_og1):
-    """sg271 writes gsw_sigma0: POTDENS0 - 1000 equals it within 0.001 kg m-3."""
+def test_potdens0_is_the_basestation_density(sg271_og1):
+    """sg271 writes `density` (potential density, 0 dbar): it becomes POTDENS0 as the
+    basestation computed it, not a TEOS-10 recomputation (Eleanor, 2026-11-13). Against the
+    basestation's own gsw_sigma0 it differs by less than 0.2 kg m-3 (median +0.063)."""
     with xr.open_dataset(sg271_og1, engine="netcdf4") as ds:
+        assert "density" not in ds.variables
+        assert ds["POTDENS0"].attrs["original_name"] == "density"
+        assert "as computed by the basestation" in ds["POTDENS0"].attrs["comment"]
+        assert ds["POTDENS0"].attrs["units"] == "kg m-3"
         potdens0 = ds["POTDENS0"].values.astype(float)
         sigma0 = ds["gsw_sigma0"].values.astype(float)
         mask = np.isfinite(potdens0) & np.isfinite(sigma0)
         assert mask.sum() > 1000
-        assert np.abs(potdens0[mask] - 1000 - sigma0[mask]).max() < 1e-3
+        difference = potdens0[mask] - 1000 - sigma0[mask]
+        assert np.abs(difference).max() < 0.2
+        assert np.abs(difference).max() > 1e-3  # not the TEOS-10 value
         # The basestation's own SA and CT pass through under their names, not as SA/CT.
         assert not {"SA", "CT"} & set(ds.variables)
         assert ds["absolute_salinity"].attrs["original_name"] == "absolute_salinity"
         assert "conservative_temperature" in ds.variables
-        assert ds["POTDENS0"].attrs["sources"] == "PSAL TEMP PRES LONGITUDE LATITUDE"
 
 
-def test_sg005_gets_potdens0_and_no_sa_or_ct(sg005_og1):
-    """sg005 writes no density: POTDENS0 is added, in range, NaN where PSAL is NaN; the SA and
-    CT computed on the way are not written."""
+def test_potdens0_from_teos10_when_the_basestation_has_none(sg005_og1):
+    """Without a basestation `density`, POTDENS0 is computed with TEOS-10: in range, NaN where
+    PSAL is NaN, its inputs in the ledger; the SA and CT computed on the way are not written."""
     with xr.open_dataset(sg005_og1, engine="netcdf4") as ds:
-        assert not {"SA", "CT"} & set(ds.variables)
-        assert "original_name" not in ds["POTDENS0"].attrs
-        assert "gsw" in ds["POTDENS0"].attrs["comment"]
-        assert "neither written to the file" in ds["POTDENS0"].attrs["comment"]
-        potdens0 = ds["POTDENS0"].values
-        assert np.nanmin(potdens0) > 1020 and np.nanmax(potdens0) < 1030
-        assert (np.isnan(potdens0) == np.isnan(ds["PSAL"].values)).all()
-        ledger = json.loads(ds.attrs["conversion_derived_variables"])
-    assert ledger["POTDENS0"] == [
+        ds = ds.load()
+    ds = _pipeline.add_teos10_variables(ds.drop_vars("POTDENS0"))
+    assert not {"SA", "CT"} & set(ds.variables)
+    assert "original_name" not in ds["POTDENS0"].attrs
+    assert "gsw" in ds["POTDENS0"].attrs["comment"]
+    assert "neither written to the file" in ds["POTDENS0"].attrs["comment"]
+    assert ds["POTDENS0"].attrs["sources"] == "PSAL TEMP PRES LONGITUDE LATITUDE"
+    potdens0 = ds["POTDENS0"].values
+    assert np.nanmin(potdens0) > 1020 and np.nanmax(potdens0) < 1030
+    assert (np.isnan(potdens0) == np.isnan(ds["PSAL"].values)).all()
+    assert json.loads(ds["POTDENS0"].attrs[_pipeline.DERIVED_SOURCES_ATTR]) == [
         "latitude",
         "longitude",
         "pressure",

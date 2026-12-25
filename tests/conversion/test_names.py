@@ -154,7 +154,7 @@ def test_formerly_dropped_variables_reach_the_file():
     ds = _convert.convert(datasets)
     written = {ds[v].attrs.get("original_name"): v for v in ds.variables}
     assert vocabularies.VARIABLES_TO_DROP == []
-    assert written["density"] == "density"  # passed through
+    assert written["density"] == "POTDENS0"  # the basestation's potential density
     assert written["theta"] == "THETA"  # renamed by OG1_variable_names.yaml
     # dissolved_oxygen_sat is per-mass micromoles/kg, a different quantity from OXYSAT's percent:
     # no longer mapped, it passes through under its own name (recommended for drop).

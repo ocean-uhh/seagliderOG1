@@ -38,6 +38,7 @@ sg005,north_displacement,NORTH_DISPLACEMENT,m,,pending: flight-model names (Elea
 sg005,eng_sbe43_O2Freq,O2_FREQ,Hz,SENSOR_OXYGEN_005,ok
 sg005,eng_pitchAng,PITCH,degree,,ok
 sg005,eng_pitchCtl,PITCH_CTL,degree,,"known: fix/data-correctness — commanded pitch, units of PITCH (degree), not counts"
+sg005,density,POTDENS0,kg m-3,,ok
 sg005,pressure,PRES,dbar,,ok
 sg005,salinity,PSAL,1e-3,,ok
 sg005,salinity_qc,PSAL_QC,,,ok
@@ -91,6 +92,7 @@ sg271,sg_cal_mass,MASS,kg,,ok
 sg271,north_displacement,NORTH_DISPLACEMENT,m,,pending: flight-model names (Eleanor's slides)
 sg271,codaTODO_O2_sat,OXYSAT,percent,SENSOR_OXYGEN_237790,ok
 sg271,eng_pitchAng,PITCH,degree,,ok
+sg271,density,POTDENS0,kg m-3,SENSOR_CTD_238007,ok
 sg271,ctd_pressure,PRES,dbar,SENSOR_CTD_238007,ok
 sg271,legato_pressure,,dbar,,known: fix/data-correctness — identical to ctd_pressure; keep one (Eleanor 2026-11-13)
 sg271,pressure,PRES_3,dbar,,ok

@@ -74,6 +74,30 @@ def test_find_best_dtype_float64_to_float32() -> None:
     assert _pipeline.find_best_dtype("TEMP", xr.DataArray(np.arange(3.0))) == np.float32
 
 
+def test_find_best_dtype_integer_checks_both_ends() -> None:
+    """An integer range below int16's minimum stays out of int16 (it used to wrap), and a
+    value equal to int16's largest, the fill, moves up to int32."""
+    low = xr.DataArray(np.array([-70000, 5], dtype="int64"))
+    assert _pipeline.find_best_dtype("eng_counts", low) == np.int32
+    at_fill = xr.DataArray(np.array([0, 32767], dtype="int64"))
+    assert _pipeline.find_best_dtype("eng_counts", at_fill) == np.int32
+    small = xr.DataArray(np.array([-5, 32766], dtype="int64"))
+    assert _pipeline.find_best_dtype("eng_counts", small) == np.int16
+
+
+def test_find_best_dtype_keeps_float64_where_float32_is_too_coarse() -> None:
+    """GPS positions by name part and values at or above 2**24 keep float64; float32 there
+    would round by about a metre, or by more than one unit."""
+    position = xr.DataArray(np.array([-72.98121667, -72.97960000]))
+    assert _pipeline.find_best_dtype("log_gps_lat", position) == np.float64
+    assert _pipeline.find_best_dtype("log_TGT_DEFAULT_LON", position) == np.float64
+    epoch = xr.DataArray(np.array([1.772480310e9, np.nan]))
+    assert _pipeline.find_best_dtype("log_start", epoch) == np.float64
+    assert _pipeline.find_best_dtype("TEMP", xr.DataArray(np.array([1.5, np.nan]))) == (
+        np.float32
+    )
+
+
 # --- Applying it --------------------------------------------------------------------------
 
 
@@ -127,3 +151,25 @@ def test_convert_qc_flags_orphan_parent():
     assert result["TEMP_QC2"].attrs["long_name"] == "quality flag"
     assert result["TEMP_QC2"].attrs["standard_name"] == "status_flag"
     assert result["TEMP_QC2"].dtype == np.int8
+
+
+def test_convert_qc_flags_cf_attributes():
+    """The basestation's flag_meanings lose the 'QC_' prefix on every word and its
+    flag_values string becomes an int8 array, as CF wants."""
+    dsa = xr.Dataset(
+        {
+            "TEMP": ("N_MEASUREMENTS", [1.0, 2.0, 3.0]),
+            "TEMP_QC": (
+                "N_MEASUREMENTS",
+                ["1", "1", "2"],
+                {
+                    "flag_values": "0 1 2 6",
+                    "flag_meanings": "QC_NO_CHANGE QC_GOOD QC_PROBABLY_GOOD QC_UNSAMPLED",
+                },
+            ),
+        }
+    )
+    attrs = tools.convert_qc_flags(dsa, "TEMP_QC")["TEMP_QC"].attrs
+    assert attrs["flag_meanings"] == "NO_CHANGE GOOD PROBABLY_GOOD UNSAMPLED"
+    assert attrs["flag_values"].dtype == np.int8
+    assert attrs["flag_values"].tolist() == [0, 1, 2, 6]

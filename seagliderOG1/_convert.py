@@ -2696,7 +2696,7 @@ def add_gps_info_to_dataset(ds: xr.Dataset, gps_ds: xr.Dataset) -> xr.Dataset:
     -------
     xarray.Dataset
         ``ds`` with ``LATITUDE_GPS``, ``LONGITUDE_GPS`` and ``TIME_GPS`` added and each fix's
-        ``LATITUDE``/``LONGITUDE``/``DEPTH`` filled where it was NaN. No data points are
+        ``LATITUDE``/``LONGITUDE`` filled where it was NaN (``DEPTH`` stays missing). No data points are
         appended, so ``TIME`` keeps the merge's order and gains no duplicate timestamps at the
         fixes.
 
@@ -2767,10 +2767,10 @@ def add_gps_info_to_dataset(ds: xr.Dataset, gps_ds: xr.Dataset) -> xr.Dataset:
         )
         time_gps[mask] = np.asarray(ds["TIME"].values, dtype="datetime64[ns]")[mask]
 
-    # Fill the fix's surface position and depth onto its gps_info data point, but only where
-    # the merged value is NaN: a fix sharing a timestamp with a real sample must not have that
-    # sample's LATITUDE/LONGITUDE/DEPTH overwritten. On the merged point they are normally NaN
-    # (the old append path carried them on a separate point).
+    # Fill the fix's position onto its gps_info data point, but only where the merged value is
+    # NaN: a fix sharing a timestamp with a real sample must not have that sample's
+    # LATITUDE/LONGITUDE overwritten. DEPTH is not filled: no pressure was measured at the fix,
+    # so its depth is unknown, not 0.
     def _fill_nan(name: str, source: np.ndarray) -> xr.DataArray:
         arr = np.array(ds[name].values, copy=True)
         here = mask & np.isnan(arr)
@@ -2780,7 +2780,6 @@ def add_gps_info_to_dataset(ds: xr.Dataset, gps_ds: xr.Dataset) -> xr.Dataset:
     ds = ds.assign_coords(
         LATITUDE=_fill_nan("LATITUDE", lat),
         LONGITUDE=_fill_nan("LONGITUDE", lon),
-        DEPTH=_fill_nan("DEPTH", np.zeros(n)),
     )
 
     # The OG1 GPS variables, finite only on the fix data points.
