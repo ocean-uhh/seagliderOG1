@@ -106,12 +106,13 @@ def _warn_if_out_of_range(
     if vmin is None or vmax is None:
         return
     med = _variable_median(dsa[output_name])
+    if _holds_full_density(og1_attributes, med):
+        return  # corrected next, by _sigma_from_full_density
     if med is not None and not vmin <= med <= vmax:
         _warn_once(
             _UNIT_RANGE,
             output_name,
-            "%s median %.4g is outside the valid range [%s, %s]; left as-is "
-            "(flagged on the conversion page)",
+            "%s median %.4g is outside the valid range [%s, %s]; left as-is",
             output_name,
             med,
             vmin,
@@ -152,7 +153,7 @@ def _refuse_if_factor_off_range(
         _UNIT_RANGE,
         output_name,
         "%s median %.4g is outside the valid range [%s, %s] after a units conversion; "
-        "left as-is (flagged on the conversion page)",
+        "left as-is",
         output_name,
         med,
         vmin,
@@ -358,6 +359,205 @@ def _to_canonical_units(
     )
     _refuse_if_factor_off_range(
         output_name, dsa, og1_attributes, source_units, target_unit, factor
+    )
+
+
+def _mission_records(
+    processed: Sequence[xr.Dataset], inputs: Sequence[xr.Dataset]
+) -> dict:
+    """Join the per-dive records that the concat would keep for the first dive only.
+
+    Each converted dive carries its own ``conversion_units`` ledger and its own ``TIME``
+    records of shifted and dropped timestamps; ``xarray.concat`` keeps the first dive's.
+    This joins them over every dive.
+
+    Parameters
+    ----------
+    processed : sequence of xarray.Dataset
+        The converted dives, in the order of ``inputs``.
+    inputs : sequence of xarray.Dataset
+        The basestation dives they came from (for ``dive_number``).
+
+    Returns
+    -------
+    dict
+        ``conversion_units`` (the ledger over every dive; a variable converted in any dive
+        is listed) and ``TIME`` (attributes for the joined ``TIME``:
+        ``duplicate_timestamp_adjustments`` with one block per dive that had any, and
+        ``exact_duplicate_records_dropped`` as JSON ``{dive: count}`` for dives with drops).
+
+    """
+    units: dict[str, list] = {}
+    adjustments = []
+    dropped = {}
+    for ds, source in zip(processed, inputs, strict=True):
+        dive = int(source.attrs["dive_number"])
+        for name, entry in json.loads(ds.attrs.get("conversion_units", "{}")).items():
+            units.setdefault(name, entry)
+        time_attrs = ds["TIME"].attrs
+        text = time_attrs.get("duplicate_timestamp_adjustments", "")
+        if text and not text.startswith("No duplicate"):
+            adjustments.append(f"Dive {dive}:\n{text}")
+        count = int(time_attrs.get("exact_duplicate_records_dropped", 0))
+        if count:
+            dropped[str(dive)] = count
+    return {
+        "conversion_units": units,
+        "TIME": {
+            "duplicate_timestamp_adjustments": "\n\n".join(adjustments)
+            if adjustments
+            else "No duplicate time values were found.",
+            "exact_duplicate_records_dropped": json.dumps(dropped),
+        },
+    }
+
+
+#: Basestation variables dropped when they equal another in the same dive, and the one kept
+#: (sg271 writes the Legato pressure twice; Eleanor, 2026-11-13: keep one, record it).
+_IDENTICAL_COPIES = {"legato_pressure": "ctd_pressure"}
+
+
+def _is_identical_copy(ds: xr.Dataset, copy: str, kept: str) -> bool:
+    """Return True when ``copy`` and ``kept`` are both in ``ds`` and hold the same values.
+
+    Parameters
+    ----------
+    ds : xarray.Dataset
+        One basestation dive.
+    copy : str
+        The variable that would be dropped.
+    kept : str
+        The variable that is kept.
+
+    Returns
+    -------
+    bool
+        True when both exist with the same shape and equal values (NaN equal to NaN). The
+        dimension names may differ (sg271: ``legato_data_point`` and ``ctd_data_point``).
+
+    """
+    if copy not in ds.variables or kept not in ds.variables:
+        return False
+    a, b = ds[copy], ds[kept]
+    return a.shape == b.shape and bool(
+        np.array_equal(a.values, b.values, equal_nan=a.dtype.kind == "f")
+    )
+
+
+def _correct_scalar_label(
+    variable: xr.DataArray, corrections: Mapping[str, Mapping[str, object]]
+) -> None:
+    """Apply a units label correction to a scalar added after the concat.
+
+    The per-dive step corrects the variables it reaches; the scalars (``sg_cal_*``,
+    ``log_*``) are added after the concat, so their corrections are applied here, with the
+    same ``original_units`` and ``comment``. A variable already corrected (it carries
+    ``original_units``) is left alone.
+
+    Parameters
+    ----------
+    variable : xarray.DataArray
+        A variable of the joined dataset; its attributes are changed in place.
+    corrections : Mapping
+        Effective label corrections, keyed by basestation name to ``{from, to}``.
+
+    """
+    attrs = variable.attrs
+    correction = corrections.get(str(attrs.get("original_name", "")))
+    if variable.ndim != 0 or correction is None or "original_units" in attrs:
+        return
+    want = correction.get("from")
+    if want is None or attrs.get("units") != want:
+        return
+    attrs["original_units"] = want
+    attrs["units"] = correction["to"]
+    attrs["comment"] = _append_comment(
+        attrs.get("comment"),
+        f"units label {want!r} in the basestation file corrected to {correction['to']!r}",
+    )
+
+
+#: QC variables that cover several variables, and the variables each covers.
+_SHARED_QC = {
+    "DAVG_CURR_QC": (
+        "DAVG_CURR_EAST",
+        "DAVG_CURR_NORTH",
+        "EAST_DISPLACEMENT",
+        "NORTH_DISPLACEMENT",
+    ),
+}
+
+#: Median above which a sigma variable holds full density, not the anomaly (kg m-3).
+SIGMA_FULL_DENSITY_MEDIAN = 900.0
+
+
+def _holds_full_density(og1_attributes: dict, median: float | None) -> bool:
+    """Return True for a sigma variable whose median is that of full density.
+
+    Parameters
+    ----------
+    og1_attributes : dict
+        The OG1 vocabulary attributes; a sigma variable's ``standard_name`` starts
+        ``sea_water_sigma``.
+    median : float or None
+        The variable's median, or None when it has no finite values.
+
+    Returns
+    -------
+    bool
+        True when the median is above :data:`SIGMA_FULL_DENSITY_MEDIAN`.
+
+    """
+    sigma = str(og1_attributes.get("standard_name", "")).startswith("sea_water_sigma")
+    return sigma and median is not None and median > SIGMA_FULL_DENSITY_MEDIAN
+
+
+def _sigma_from_full_density(
+    dsa: xr.Dataset,
+    output_name: str,
+    attributes: dict,
+    og1_attributes: dict,
+    ledger: dict,
+) -> None:
+    """Subtract 1000 kg m-3 from a sigma variable that holds full density, and record it.
+
+    Basestation 2.8 writes ``sigma_theta`` as full density (median about 1027) under the
+    sigma-theta ``standard_name``. A sigma variable (OG1 ``standard_name`` starting
+    ``sea_water_sigma``) whose median is above :data:`SIGMA_FULL_DENSITY_MEDIAN` has
+    1000 kg m-3 subtracted; the variable's ``comment`` and the ``conversion_units`` entry
+    ``[units, units, 1, -1000]`` say so.
+
+    Parameters
+    ----------
+    dsa : xarray.Dataset
+        The output dataset (its variable's values are changed in place).
+    output_name : str
+        The OG1 variable name.
+    attributes : dict
+        The output variable's attributes being built (mutated).
+    og1_attributes : dict
+        The OG1 vocabulary attributes (``standard_name``, ``units``).
+    ledger : dict
+        The ``conversion_units`` accumulator (see :func:`_to_canonical_units`).
+
+    """
+    median = _variable_median(dsa[output_name])
+    if not _holds_full_density(og1_attributes, median):
+        return
+    dsa[output_name].data = dsa[output_name].values - 1000.0
+    dsa[output_name].encoding = {}
+    units = attributes.get("units", "kg m-3")
+    attributes["comment"] = _append_comment(
+        attributes.get("comment"),
+        "the basestation file held full density; 1000 kg m-3 subtracted",
+    )
+    ledger[output_name] = [units, units, 1, -1000]
+    _warn_once(
+        _UNIT_CONVERTED,
+        output_name,
+        "%s held full density (median %.6g); 1000 kg m-3 subtracted",
+        output_name,
+        median,
     )
 
 
@@ -1267,25 +1467,27 @@ def convert(
         raise TypeError(msg)
 
     if mission is not None:
-        cfg = dict(mission) if isinstance(mission, Mapping) else _config.load(mission)
+        config = (
+            dict(mission) if isinstance(mission, Mapping) else _config.load(mission)
+        )
         if contributors is None:
-            contributors = cfg.get("contributors")
+            contributors = config.get("contributors")
         if institutions is None:
-            institutions = cfg.get("institutions")
+            institutions = config.get("institutions")
         if platform is None:
-            platform = cfg.get("platform")
+            platform = config.get("platform")
         if deployment is None:
-            deployment = _config._merge_sections(cfg)
+            deployment = _config._merge_sections(config)
         if deployment_information is None:
-            deployment_information = cfg.get("deployment_information")
+            deployment_information = config.get("deployment_information")
         if global_attributes is None:
-            global_attributes = cfg.get("global_attributes")
+            global_attributes = config.get("global_attributes")
         if sensors is None:
-            sensors = cfg.get("sensors")
+            sensors = config.get("sensors")
         if unit_corrections is None:
-            unit_corrections = cfg.get("unit_corrections")
+            unit_corrections = config.get("unit_corrections")
         if mode is None:
-            mode = cfg.get("mode")
+            mode = config.get("mode")
     # None means "not set": the mission's mode if it had one, else the realtime default.
     # A parameter's default is never the not-set sentinel, so an explicit mode (including
     # "realtime") always wins over the mission's.
@@ -1325,13 +1527,21 @@ def convert(
     }
 
     used_inputs = []
+    identical_dropped: dict[str, list[int]] = {}
     for ds1_base in tqdm(list_of_datasets, desc="Processing datasets", unit="dataset"):
         if record is not None:
             # Presence reads every variable; loading the file once here lets both it
             # and the conversion work from memory instead of reading the file twice.
             ds1_base.load()
+        ds_dive = ds1_base
+        for copy, kept in _IDENTICAL_COPIES.items():
+            if _is_identical_copy(ds_dive, copy, kept):
+                ds_dive = ds_dive.drop_vars(copy)
+                identical_dropped.setdefault(copy, []).append(
+                    int(ds1_base.attrs["dive_number"])
+                )
         ds_new, attr_warnings = process_dataset(
-            ds1_base,
+            ds_dive,
             og1_mapping,
             time_variables,
             name_lookup=name_lookup,
@@ -1350,6 +1560,14 @@ def convert(
             "No valid datasets were processed. Check the input datasets "
             "and the warnings from coordinate validation."
         )
+    # From here on, only the dives that reach the output: a rejected dive contributes no
+    # scalars, sensors, globals or platform facts, and the file names it.
+    rejected_dives = sorted(
+        int(ds.attrs["dive_number"])
+        for ds in list_of_datasets
+        if not any(ds is used for used in used_inputs)
+    )
+    list_of_datasets = used_inputs
 
     if record is not None:
         # Only the dives that reach the output: a rejected dive contributed nothing.
@@ -1365,8 +1583,24 @@ def convert(
             list_of_datasets[0].attrs
         )
 
+    mission_records = _mission_records(processed_datasets, used_inputs)
     ds_og1 = xr.concat(processed_datasets, dim="N_MEASUREMENTS")
     ds_og1 = ds_og1.sortby("TIME")
+    ds_og1["TIME"].attrs.update(mission_records["TIME"])
+    if mission_records["conversion_units"]:
+        ds_og1.attrs["conversion_units"] = json.dumps(
+            mission_records["conversion_units"]
+        )
+    if rejected_dives:
+        ds_og1.attrs["conversion_rejected_dives"] = json.dumps(rejected_dives)
+    if identical_dropped:
+        og1_mapping = og1_mapping[~og1_mapping["original_name"].isin(identical_dropped)]
+        ds_og1.attrs["conversion_identical_copies_dropped"] = json.dumps(
+            {
+                copy: {"same_as": _IDENTICAL_COPIES[copy], "dives": dives}
+                for copy, dives in sorted(identical_dropped.items())
+            }
+        )
     # Drop a GPS fix re-logged at a dive boundary (dive N's end fix == dive N+1's start fix):
     # the two copies only meet here, after the dives are joined. Before PHASE/profiles so they
     # see one data point per fix.
@@ -1380,9 +1614,9 @@ def convert(
     # -----------------------------------------------------------------------------
     sensor_dict = _pipeline.gather_sensor_info(list_of_datasets, overrides=sensors)
     # delete old sensor attribute if it exists and add new one
-    for var in ds_og1.data_vars:
-        if "sensor" in ds_og1[var].attrs:
-            del ds_og1[var].attrs["sensor"]
+    for var_name in ds_og1.data_vars:
+        if "sensor" in ds_og1[var_name].attrs:
+            del ds_og1[var_name].attrs["sensor"]
     ds_og1 = _pipeline.add_sensor_to_dataset(ds_og1, sensor_dict, og1_mapping)
 
     # Apply attributes
@@ -1677,21 +1911,29 @@ def convert(
         {name: derived_map[name] for name in sorted(derived_map)}
     )
 
+    # One basestation QC covers the depth-averaged currents and the displacements; each of
+    # them points to it.
+    for qc_name, parents in _SHARED_QC.items():
+        if qc_name in ds_og1.variables:
+            for parent in parents:
+                if parent in ds_og1.variables:
+                    ds_og1[parent].attrs["ancillary_variables"] = qc_name
+
     # Basestation variables the converter removed outright (the package drop list), distinct
     # from a user keep_variables drop; removed variables leave no trace in the output, so the
     # reconciliation can only see them if recorded here.
     removed = {
-        str(v)
+        str(vv)
         for ds in list_of_datasets
-        for v in ds.variables
-        if str(v) in vocabularies.VARIABLES_TO_DROP
-    }
+        for vv in ds.variables
+        if str(vv) in vocabularies.VARIABLES_TO_DROP
+    } | set(identical_dropped)
     ds_og1.attrs["conversion_removed_variables"] = json.dumps(sorted(removed))
 
     # Distinct basestation variable names across the input dives, so the page can check that
     # the per-fate counts sum to it.
     ds_og1.attrs["conversion_input_variable_count"] = len(
-        {str(v) for ds in list_of_datasets for v in ds.variables}
+        {str(vv) for ds in list_of_datasets for vv in ds.variables}
     )
 
     # Canonical unit spellings on the variables the per-dive step does not reach: the scalars
@@ -1700,6 +1942,7 @@ def convert(
     # units are left alone.
     units_ledger = json.loads(ds_og1.attrs.get("conversion_units", "{}"))
     for name in list(ds_og1.variables):
+        _correct_scalar_label(ds_og1[name], corrections)
         _canonical_passthrough_units(ds_og1, name, units_ledger)
     if units_ledger:
         ds_og1.attrs["conversion_units"] = json.dumps(units_ledger)
@@ -1715,8 +1958,8 @@ def convert(
 
     # Re-fix QC flags the concat re-promoted to float, then optimise dtypes once on the
     # fully-assembled dataset (coordinates and post-concat variables included).
-    for qc_name in [v for v in ds_og1.variables if v[-2:].lower() == "qc"]:
-        if qc_name[:-3] in ds_og1.variables:
+    for qc_name in [vv for vv in ds_og1.variables if vv[-2:].lower() == "qc"]:
+        if qc_name[:-3] in ds_og1.variables or qc_name in _SHARED_QC:
             ds_og1 = tools.convert_qc_flags(ds_og1, qc_name)
 
     return _pipeline.set_best_dtype(ds_og1)
@@ -2469,6 +2712,9 @@ def apply_og1_vocabulary(
             unit_corrections,
             conversion_ledger,
         )
+        _sigma_from_full_density(
+            dsa, output_name, attributes, og1_attributes, conversion_ledger
+        )
 
         dsa[output_name].attrs = attributes
 
@@ -2664,16 +2910,16 @@ def add_gps_info_to_dataset(ds: xr.Dataset, gps_ds: xr.Dataset) -> xr.Dataset:
     The ``gps_info`` records are already on the shared ``TIME`` axis: the merge folds each
     fix onto ``N_MEASUREMENTS`` (``gps_info`` maps to ``log_gps_time`` in the time-variable
     map), carrying the raw ``log_gps_*`` fields. This writes the OG1 ``LATITUDE_GPS``,
-    ``LONGITUDE_GPS`` and ``TIME_GPS`` onto that same data point, and fills the fix's surface
-    ``LATITUDE``/``LONGITUDE`` and ``DEPTH`` (0 m, surface) where they are NaN. It does not
-    append a second data point per fix.
+    ``LONGITUDE_GPS`` and ``TIME_GPS`` onto that same data point, and fills the fix's
+    ``LATITUDE``/``LONGITUDE`` where they are NaN. ``DEPTH`` stays missing: no pressure was
+    measured at the fix. It does not append a second data point per fix.
 
     Appending a copy per fix duplicated the fix ``TIME`` -- one gps_info data point carrying
     ``log_gps_*`` and one appended copy carrying ``*_GPS`` at the same instant -- which left
     ``TIME`` non-strictly-increasing and broke time-indexed reads (``sel(TIME=)``,
     ``swap_dims``, resampling) on the non-unique index. One data point per fix removes the
     duplicate while keeping every field: the engineering ``log_gps_*`` stay, and the OG1
-    ``*_GPS`` and the surface position/depth now sit on the same data point.
+    ``*_GPS`` and the surface position now sit on the same data point.
 
     ``TIME_GPS`` is taken from the raw ``log_gps_time`` in ``gps_ds``, not from the merged
     ``TIME``: :func:`merge_datasets_along_time` shifts a repeated timestamp by +0.5 s, so the

@@ -135,11 +135,11 @@ def processing_steps(
 
     """
     inputs = (record or {}).get("inputs") or []
-    renamed = [r["basestation"] for r in rows if r["fate"] == "renamed"]
+    renamed = [rr["basestation"] for rr in rows if rr["fate"] == "renamed"]
     factors = [
-        r["basestation"]
-        for r in rows
-        if r["factor"] is not None and r["factor"] != 1 and r["basestation"]
+        rr["basestation"]
+        for rr in rows
+        if rr["factor"] is not None and rr["factor"] != 1 and rr["basestation"]
     ]
     spelling = _marked(rows, "unit spelling not kept")
     relabelled = _marked(rows, "units relabelled")
@@ -147,15 +147,26 @@ def processing_steps(
     downcast = _marked(rows, "float64 → float32")
     json_text = _marked(rows, "numbers → JSON text")
     dims = ledger["dimensions"]
-    placed = sorted(d for d, info in dims.items() if info["fate"] != "skipped")
+    placed = sorted(dim for dim, info in dims.items() if info["fate"] != "skipped")
     time_sources = list(ledger["derived"].get("TIME", []))
-    shifted = "duplicate_timestamp_adjustments" in ds["TIME"].attrs
+    shifted = not str(
+        ds["TIME"].attrs.get("duplicate_timestamp_adjustments", "No duplicate")
+    ).startswith("No duplicate")
+    dropped_exact = sum(
+        json.loads(
+            ds["TIME"].attrs.get("exact_duplicate_records_dropped", "{}")
+        ).values()
+    )
     derived = [
-        r["name"] for r in rows if r["fate"] == "derived" and r["name"] != "TIME"
+        rr["name"] for rr in rows if rr["fate"] == "derived" and rr["name"] != "TIME"
     ]
     unrecorded = _marked(rows, "inputs not recorded")
-    qc = sorted(str(n) for n in ds.variables if str(n).endswith("_QC"))
-    sensors = sorted(str(n) for n in ds.variables if design.is_sensor(str(n)))
+    qc = sorted(
+        str(var_name) for var_name in ds.variables if str(var_name).endswith("_QC")
+    )
+    sensors = sorted(
+        str(var_name) for var_name in ds.variables if design.is_sensor(str(var_name))
+    )
     gps = "LATITUDE_GPS" in ds.variables
     dropped_fixes = ds.attrs.get("conversion_dropped_gps_fixes")
     input_ok = record is not None and "input_variables" in record
@@ -277,20 +288,20 @@ def processing_steps(
             "drop exact duplicates",
             "a record repeating an earlier one at the same time, identical in every "
             "value, is dropped",
-            "not recorded",
+            f"{dropped_exact} dropped" if dropped_exact else "none in the file",
             "yes: identical",
-            "log only",
-            False,
+            "TIME attribute exact_duplicate_records_dropped",
+            True,
             "_pipeline._exact_duplicate_rows",
         ),
         (
             "merge",
             "shift same-time records",
             "a later record at the same time that differs is moved +0.5 s per repeat",
-            "recorded for the first dive only" if shifted else "none in the file",
+            "recorded for every dive" if shifted else "none in the file",
             "no: the time is moved",
-            "TIME attributes, first dive only" if shifted else "TIME attributes",
-            False,
+            "TIME attributes",
+            True,
             "_pipeline.merge_datasets_along_time",
         ),
         (
@@ -307,11 +318,11 @@ def processing_steps(
             "derive",
             "GPS fixes",
             "each fix is one data point carrying LATITUDE_GPS, LONGITUDE_GPS and "
-            "TIME_GPS; LATITUDE and LONGITUDE take the fix and DEPTH 0 m where "
-            "they were empty; a re-logged fix at a dive boundary is dropped",
+            "TIME_GPS; LATITUDE and LONGITUDE take the fix where they were empty, and "
+            "DEPTH stays missing; a re-logged fix at a dive boundary is dropped",
             "LATITUDE_GPS, LONGITUDE_GPS, TIME_GPS" if gps else "none",
             "yes: adds",
-            "the fill of LATITUDE, LONGITUDE and DEPTH is not recorded"
+            "the fill of LATITUDE and LONGITUDE is not recorded"
             + (
                 "; dropped fixes in conversion_dropped_gps_fixes"
                 if dropped_fixes
@@ -382,7 +393,7 @@ def processing_steps(
             "global attributes",
             "OG1 and ACDD attributes from mission.yaml, the first dive file and the "
             "data; the basestation history is not carried",
-            f"{len([k for k in ds.attrs if not str(k).startswith('conversion_')])} "
+            f"{len([key for key in ds.attrs if not str(key).startswith('conversion_')])} "
             "attributes",
             "later dives' values are not in the file",
             "conversion_attribute_sources; every file's values in the conversion "
@@ -403,7 +414,7 @@ def processing_steps(
     ]
     return [
         {
-            "number": i,
+            "number": ii,
             "stage": stage,
             "step": step,
             "rule": rule,
@@ -413,7 +424,7 @@ def processing_steps(
             "recorded_in_file": ok,
             "code": code,
         }
-        for i, (
+        for ii, (
             stage,
             step,
             rule,

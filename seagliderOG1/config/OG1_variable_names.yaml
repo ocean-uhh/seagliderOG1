@@ -57,11 +57,10 @@ speed: GLIDE_SPEED
 glide_angle: GLIDE_ANGLE
 depth_avg_curr_east: DAVG_CURR_EAST
 depth_avg_curr_north: DAVG_CURR_NORTH
-depth_avg_curr_qc: DAVG_CURR_EAST_QC
+depth_avg_curr_qc: DAVG_CURR_QC
 adcp_Pressure: PRES_ADCP
 blueRef: BBP470_REF
 redRef: BBP700_REF
-VFtemp: BBP_VFTEMP ### What is the correct variable name for this?
 tempFreq: TEMP_FREQ ### What is the correct variable name for this?
 O2Freq: O2_FREQ ### What is the correct variable name for this?
 condFreq: COND_FREQ ### What is the correct variable name for this?
