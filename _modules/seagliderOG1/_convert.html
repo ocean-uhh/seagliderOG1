@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>seagliderOG1._convert &mdash; seagliderOG1 0.3.1.post1.dev2 documentation</title>
+  <title>seagliderOG1._convert &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=20758594" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=cc9937a9"></script>
+      <script src="../../_static/documentation_options.js?v=68e1b3b0"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -2816,7 +2816,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    xarray.Dataset</span>
 <span class="sd">        ``ds`` with ``LATITUDE_GPS``, ``LONGITUDE_GPS`` and ``TIME_GPS`` added and each fix's</span>
-<span class="sd">        ``LATITUDE``/``LONGITUDE``/``DEPTH`` filled where it was NaN. No data points are</span>
+<span class="sd">        ``LATITUDE``/``LONGITUDE`` filled where it was NaN (``DEPTH`` stays missing). No data points are</span>
 <span class="sd">        appended, so ``TIME`` keeps the merge's order and gains no duplicate timestamps at the</span>
 <span class="sd">        fixes.</span>
 
@@ -2887,10 +2887,10 @@
         <span class="p">)</span>
         <span class="n">time_gps</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"TIME"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"datetime64[ns]"</span><span class="p">)[</span><span class="n">mask</span><span class="p">]</span>
 
-    <span class="c1"># Fill the fix's surface position and depth onto its gps_info data point, but only where</span>
-    <span class="c1"># the merged value is NaN: a fix sharing a timestamp with a real sample must not have that</span>
-    <span class="c1"># sample's LATITUDE/LONGITUDE/DEPTH overwritten. On the merged point they are normally NaN</span>
-    <span class="c1"># (the old append path carried them on a separate point).</span>
+    <span class="c1"># Fill the fix's position onto its gps_info data point, but only where the merged value is</span>
+    <span class="c1"># NaN: a fix sharing a timestamp with a real sample must not have that sample's</span>
+    <span class="c1"># LATITUDE/LONGITUDE overwritten. DEPTH is not filled: no pressure was measured at the fix,</span>
+    <span class="c1"># so its depth is unknown, not 0.</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_fill_nan</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
         <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">here</span> <span class="o">=</span> <span class="n">mask</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
@@ -2900,7 +2900,6 @@
     <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
         <span class="n">LATITUDE</span><span class="o">=</span><span class="n">_fill_nan</span><span class="p">(</span><span class="s2">"LATITUDE"</span><span class="p">,</span> <span class="n">lat</span><span class="p">),</span>
         <span class="n">LONGITUDE</span><span class="o">=</span><span class="n">_fill_nan</span><span class="p">(</span><span class="s2">"LONGITUDE"</span><span class="p">,</span> <span class="n">lon</span><span class="p">),</span>
-        <span class="n">DEPTH</span><span class="o">=</span><span class="n">_fill_nan</span><span class="p">(</span><span class="s2">"DEPTH"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">)),</span>
     <span class="p">)</span>
 
     <span class="c1"># The OG1 GPS variables, finite only on the fix data points.</span>

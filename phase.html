@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How the phase is assigned &mdash; seagliderOG1 0.3.1.post1.dev2 documentation</title>
+  <title>How the phase is assigned &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=cc9937a9"></script>
+      <script src="_static/documentation_options.js?v=68e1b3b0"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -310,7 +310,8 @@ OG1 table’s <code class="docutils literal notranslate"><span class="pre">&quot
 data point — surfacing, inflection, parking, unknown — is -9999, so the apogee and the surface
 belong to no profile. On the samples, profile 2n-1 is dive n’s descent and 2n its ascent.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">PROFILE_DIRECTION</span></code> (byte, <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> 0)</dt><dd><p>1 on descent data points, -1 on ascent data points, 0 elsewhere.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">PROFILE_DIRECTION</span></code> (byte, <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> -127)</dt><dd><p>1 on descent data points, -1 on ascent data points, 0 elsewhere. 0 is a value, so the fill is
+outside -1/0/1.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">SEGMENT_NUMBER</span></code> (<code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> -9999)</dt><dd><p>1 from the first data point, +1 each time the glider enters surfacing: a segment is a surface
 interval and the dive after it.</p>

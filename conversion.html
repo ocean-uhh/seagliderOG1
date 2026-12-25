@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What the conversion does &mdash; seagliderOG1 0.3.1.post1.dev2 documentation</title>
+  <title>What the conversion does &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=cc9937a9"></script>
+      <script src="_static/documentation_options.js?v=68e1b3b0"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -181,7 +181,7 @@ its units in the canonical spelling where the converter recognises them.</p></li
 </li>
 <li><p><strong>Concatenate</strong> the dives on <code class="docutils literal notranslate"><span class="pre">N_MEASUREMENTS</span></code> and sort by <code class="docutils literal notranslate"><span class="pre">TIME</span></code>.
 <em>Page:</em> Conversion (summary).</p></li>
-<li><p><strong>TEOS-10 variables.</strong> Add <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code> when the basestation did not write it (and <code class="docutils literal notranslate"><span class="pre">PSAL</span></code>
+<li><p><strong>TEOS-10 variables.</strong> Add <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code> when the basestation wrote no <code class="docutils literal notranslate"><span class="pre">density</span></code> (and <code class="docutils literal notranslate"><span class="pre">PSAL</span></code>
 from conductivity when the file has no salinity). See <a class="reference internal" href="#derived-teos-10-variables">Derived TEOS-10 variables</a>.
 <em>Pages:</em> Variables (the derived variables, with their inputs); Basestation (salinity).</p></li>
 <li><p><strong>Sensors.</strong> Gather each instrument’s record from the calibration comments, apply the
@@ -252,8 +252,9 @@ recommends variables to drop where OG1 defines the name for a different quantity
 </section>
 <section id="derived-teos-10-variables">
 <h3>Derived TEOS-10 variables<a class="headerlink" href="#derived-teos-10-variables" title="Link to this heading"></a></h3>
-<p>After the dives are concatenated, the converter adds the TEOS-10 variables OG1 names that the
-basestation file does not carry, computed per sample with <a class="reference external" href="https://teos-10.github.io/GSW-Python/">gsw</a>:</p>
+<p>The basestation’s <code class="docutils literal notranslate"><span class="pre">density</span></code> (potential density referenced to 0 dbar) is written as <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code>,
+as the basestation computed it. After the dives are concatenated, the converter adds the TEOS-10
+variables OG1 names that the basestation file does not carry, computed per sample with <a class="reference external" href="https://teos-10.github.io/GSW-Python/">gsw</a>:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Variable</p></th>
@@ -269,7 +270,7 @@ basestation file does not carry, computed per sample with <a class="reference ex
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">gsw.sigma0(SA,</span> <span class="pre">CT)</span> <span class="pre">+</span> <span class="pre">1000</span></code> kg m-3, with <code class="docutils literal notranslate"><span class="pre">SA</span> <span class="pre">=</span> <span class="pre">gsw.SA_from_SP(PSAL,</span> <span class="pre">PRES,</span> <span class="pre">LONGITUDE,</span>
 <span class="pre">LATITUDE)</span></code> and <code class="docutils literal notranslate"><span class="pre">CT</span> <span class="pre">=</span> <span class="pre">gsw.CT_from_t(SA,</span> <span class="pre">TEMP,</span> <span class="pre">PRES)</span></code></p></td>
-<td><p>always, unless already present</p></td>
+<td><p>only when the basestation wrote no <code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -293,12 +294,12 @@ basestation’s corrected <code class="docutils literal notranslate"><span class
 </section>
 <section id="gps-data">
 <h3>GPS data<a class="headerlink" href="#gps-data" title="Link to this heading"></a></h3>
-<p>GPS fixes are <strong>appended to the dataset as extra rows along</strong> <code class="docutils literal notranslate"><span class="pre">N_MEASUREMENTS</span></code> (increasing its
-length), not interpolated onto the measurement times:</p>
+<p>Each GPS fix is one data point on <code class="docutils literal notranslate"><span class="pre">N_MEASUREMENTS</span></code>, not interpolated onto the measurement times:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">LATITUDE_GPS</span></code>, <code class="docutils literal notranslate"><span class="pre">LONGITUDE_GPS</span></code> and <code class="docutils literal notranslate"><span class="pre">TIME_GPS</span></code> hold the fix values, non-NaN only at the
-appended GPS rows;</p></li>
-<li><p>the dataset is sorted by <code class="docutils literal notranslate"><span class="pre">TIME</span></code> after the fixes are added.</p></li>
+fix data points;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LATITUDE</span></code> and <code class="docutils literal notranslate"><span class="pre">LONGITUDE</span></code> take the fix position where they are missing; <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> stays
+missing there, as no pressure was measured at the fix.</p></li>
 </ul>
 </section>
 <section id="sensors-global-attributes-and-qc">

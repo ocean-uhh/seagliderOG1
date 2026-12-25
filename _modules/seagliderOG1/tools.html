@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>seagliderOG1.tools &mdash; seagliderOG1 0.3.1.post1.dev2 documentation</title>
+  <title>seagliderOG1.tools &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=20758594" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=cc9937a9"></script>
+      <script src="../../_static/documentation_options.js?v=68e1b3b0"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -253,7 +253,12 @@
     <span class="n">number</span><span class="p">,</span> <span class="n">direction</span><span class="p">,</span> <span class="n">segment</span> <span class="o">=</span> <span class="n">_phase</span><span class="o">.</span><span class="n">profiles</span><span class="p">(</span><span class="n">phase</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">attrs</span><span class="p">,</span> <span class="n">fill</span> <span class="ow">in</span> <span class="p">(</span>
         <span class="p">(</span><span class="s2">"PROFILE_NUMBER"</span><span class="p">,</span> <span class="n">number</span><span class="p">,</span> <span class="n">_phase</span><span class="o">.</span><span class="n">PROFILE_NUMBER_ATTRS</span><span class="p">,</span> <span class="n">_phase</span><span class="o">.</span><span class="n">NUMBER_FILL</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"PROFILE_DIRECTION"</span><span class="p">,</span> <span class="n">direction</span><span class="p">,</span> <span class="n">_phase</span><span class="o">.</span><span class="n">PROFILE_DIRECTION_ATTRS</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="p">(</span>
+            <span class="s2">"PROFILE_DIRECTION"</span><span class="p">,</span>
+            <span class="n">direction</span><span class="p">,</span>
+            <span class="n">_phase</span><span class="o">.</span><span class="n">PROFILE_DIRECTION_ATTRS</span><span class="p">,</span>
+            <span class="n">_phase</span><span class="o">.</span><span class="n">DIRECTION_FILL</span><span class="p">,</span>
+        <span class="p">),</span>
         <span class="p">(</span><span class="s2">"SEGMENT_NUMBER"</span><span class="p">,</span> <span class="n">segment</span><span class="p">,</span> <span class="n">_phase</span><span class="o">.</span><span class="n">SEGMENT_NUMBER_ATTRS</span><span class="p">,</span> <span class="n">_phase</span><span class="o">.</span><span class="n">NUMBER_FILL</span><span class="p">),</span>
     <span class="p">):</span>
         <span class="c1"># The OG1 attributes from the configuration (long_name, units, vocabulary), then the</span>
@@ -397,10 +402,19 @@
         <span class="c1"># a _FillValue left in attrs, and xarray rejects _FillValue in attrs on write.</span>
         <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">encoding</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_FillValue"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_FillValue"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="c1"># Seaglider default flag_meanings were prefixed with 'QC_'. Remove this prefix.</span>
-        <span class="k">if</span> <span class="s2">"flag_meaning"</span> <span class="ow">in</span> <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">:</span>
-            <span class="n">flag_meaning</span> <span class="o">=</span> <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"flag_meaning"</span><span class="p">]</span>
-            <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"flag_meaning"</span><span class="p">]</span> <span class="o">=</span> <span class="n">flag_meaning</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"QC_"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="c1"># The basestation writes flag_meanings with a 'QC_' prefix on each word and</span>
+        <span class="c1"># flag_values as one string ('0 1 2 ...'); CF wants the bare meanings and the values</span>
+        <span class="c1"># in the flag variable's own type.</span>
+        <span class="n">qc_attrs</span> <span class="o">=</span> <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span>
+        <span class="k">if</span> <span class="s2">"flag_meanings"</span> <span class="ow">in</span> <span class="n">qc_attrs</span><span class="p">:</span>
+            <span class="n">qc_attrs</span><span class="p">[</span><span class="s2">"flag_meanings"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+                <span class="n">word</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"QC_"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">qc_attrs</span><span class="p">[</span><span class="s2">"flag_meanings"</span><span class="p">])</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">qc_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"flag_values"</span><span class="p">),</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">qc_attrs</span><span class="p">[</span><span class="s2">"flag_values"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+                <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">qc_attrs</span><span class="p">[</span><span class="s2">"flag_values"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()],</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"int8"</span>
+            <span class="p">)</span>
         <span class="c1"># The parent variable may be absent: an orphan QC, or a numbered name like</span>
         <span class="c1"># 'TEMP_QC2' whose 'TEMP_' parent does not exist (qc_name[:-3] strips only the</span>
         <span class="c1"># '_QC' suffix). Guard before dereferencing dsa[var_name].</span>

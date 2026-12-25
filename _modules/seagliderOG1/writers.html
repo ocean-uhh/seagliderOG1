@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>seagliderOG1.writers &mdash; seagliderOG1 0.3.1.post1.dev2 documentation</title>
+  <title>seagliderOG1.writers &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=20758594" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=cc9937a9"></script>
+      <script src="../../_static/documentation_options.js?v=68e1b3b0"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -144,14 +144,38 @@
 <span class="c1"># Version of the conversion-record layout; bump when a reader would misread the old one.</span>
 <span class="n">RECORD_SCHEMA</span> <span class="o">=</span> <span class="mi">1</span>
 
-<span class="c1"># OG1 serialisation for datetime variables: float64 seconds using the canonical OG1 time</span>
-<span class="c1"># units (defined once in tools), so the written file matches encode_times_og1 instead of</span>
-<span class="c1"># silently overriding it.</span>
-<span class="n">_TIME_ENCODING</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"units"</span><span class="p">:</span> <span class="n">tools</span><span class="o">.</span><span class="n">OG1_TIME_UNITS</span><span class="p">,</span>
-    <span class="s2">"calendar"</span><span class="p">:</span> <span class="n">tools</span><span class="o">.</span><span class="n">OG1_TIME_CALENDAR</span><span class="p">,</span>
-    <span class="s2">"dtype"</span><span class="p">:</span> <span class="s2">"float64"</span><span class="p">,</span>
-<span class="p">}</span>
+<span class="c1"># OG1 serialisation for datetime variables: float64 seconds in the canonical OG1 time units</span>
+<span class="c1"># (defined once in tools). The writer encodes them itself: left to xarray, the units string</span>
+<span class="c1"># is rewritten from "...Z" to "...+00:00".</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_encode_time</span><span class="p">(</span><span class="n">da</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span> <span class="n">var_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a datetime variable as float64 seconds since 1970-01-01 UTC.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    da : xarray.DataArray</span>
+<span class="sd">        A ``datetime64`` variable.</span>
+<span class="sd">    var_name : str</span>
+<span class="sd">        The variable's name. ``TIME`` is the measurement axis and has no missing value, so it</span>
+<span class="sd">        gets no ``_FillValue``; every other time variable (``TIME_GPS``, ...) gets NaN.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    xarray.Variable</span>
+<span class="sd">        The same values as float64 seconds (NaT as NaN), with ``units`` and ``calendar`` in</span>
+<span class="sd">        its attributes and ``dtype``/``_FillValue`` in its encoding.</span>
+<span class="sd">    """</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">da</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"datetime64[ns]"</span><span class="p">)</span>
+    <span class="n">encoded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnat</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"int64"</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">)</span>
+    <span class="n">attrs</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">da</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="s2">"calendar"</span><span class="p">)}</span>
+    <span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tools</span><span class="o">.</span><span class="n">OG1_TIME_UNITS</span>
+    <span class="n">attrs</span><span class="p">[</span><span class="s2">"calendar"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tools</span><span class="o">.</span><span class="n">OG1_TIME_CALENDAR</span>
+    <span class="n">encoding</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"dtype"</span><span class="p">:</span> <span class="s2">"float64"</span><span class="p">,</span>
+        <span class="s2">"_FillValue"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">var_name</span> <span class="o">==</span> <span class="s2">"TIME"</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span><span class="n">da</span><span class="o">.</span><span class="n">dims</span><span class="p">,</span> <span class="n">encoded</span><span class="p">,</span> <span class="n">attrs</span><span class="p">,</span> <span class="n">encoding</span><span class="p">)</span>
 
 
 <span class="c1"># Encoding entries that carry data semantics (missing-value sentinel, packing) and</span>
@@ -248,14 +272,14 @@
     <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"tracking_id"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())</span>
     <span class="n">record_attribute_sources</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">,</span> <span class="p">[</span><span class="s2">"tracking_id"</span><span class="p">],</span> <span class="s2">"derived"</span><span class="p">)</span>
 
+    <span class="k">for</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="p">[</span>
+        <span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">)</span>
+    <span class="p">]:</span>
+        <span class="n">ds</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_encode_time</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="n">var_name</span><span class="p">],</span> <span class="n">var_name</span><span class="p">)</span>
     <span class="n">encoding</span> <span class="o">=</span> <span class="n">_compression_encoding</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">var</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">):</span>
-            <span class="c1"># Drop units/calendar from attrs so they cannot conflict with the</span>
-            <span class="c1"># explicit time encoding applied on write.</span>
-            <span class="n">var</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-            <span class="n">var</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"calendar"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-            <span class="n">encoding</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_TIME_ENCODING</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">var</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">)</span> <span class="o">==</span> <span class="n">tools</span><span class="o">.</span><span class="n">OG1_TIME_UNITS</span><span class="p">:</span>
+            <span class="n">encoding</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">var</span><span class="o">.</span><span class="n">encoding</span><span class="p">)</span>
     <span class="n">_set_coordinates</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
 
     <span class="n">ds</span><span class="o">.</span><span class="n">to_netcdf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"NETCDF4"</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"netcdf4"</span><span class="p">)</span>

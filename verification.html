@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How the conversion is checked &mdash; seagliderOG1 0.3.1.post1.dev2 documentation</title>
+  <title>How the conversion is checked &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=cc9937a9"></script>
+      <script src="_static/documentation_options.js?v=68e1b3b0"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -379,7 +379,7 @@ the test fails when such a row starts to pass, so the marker is removed with the
 <td><p>count</p></td>
 <td><p>—</p></td>
 <td><p>0</p></td>
-<td><p>known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">values</span> <span class="pre">kept</span></code></p></td>
 <td><p>sg005</p></td>
@@ -388,7 +388,7 @@ the test fails when such a row starts to pass, so the marker is removed with the
 <td><p>count</p></td>
 <td><p>—</p></td>
 <td><p>0</p></td>
-<td><p>known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gps</span> <span class="pre">fixes</span></code></p></td>
 <td><p>sg271</p></td>
@@ -451,7 +451,7 @@ the test fails when such a row starts to pass, so the marker is removed with the
 <td><p>missing_at_fixes</p></td>
 <td><p>—</p></td>
 <td><p>0</p></td>
-<td><p>known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">depth</span> <span class="pre">at</span> <span class="pre">fixes</span></code></p></td>
 <td><p>sg005</p></td>
@@ -460,7 +460,7 @@ the test fails when such a row starts to pass, so the marker is removed with the
 <td><p>missing_at_fixes</p></td>
 <td><p>—</p></td>
 <td><p>0</p></td>
-<td><p>known: fix/data-correctness — no invented DEPTH = 0 at GPS fixes</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">direction</span></code></p></td>
 <td><p>sg271</p></td>
@@ -469,7 +469,7 @@ the test fails when such a row starts to pass, so the marker is removed with the
 <td><p>no_missing_on_read</p></td>
 <td><p>—</p></td>
 <td><p>0</p></td>
-<td><p>known: fix/data-correctness — 0 is a value; the fill must be outside -1/0/1</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">direction</span></code></p></td>
 <td><p>sg005</p></td>
@@ -478,7 +478,7 @@ the test fails when such a row starts to pass, so the marker is removed with the
 <td><p>no_missing_on_read</p></td>
 <td><p>—</p></td>
 <td><p>0</p></td>
-<td><p>known: fix/data-correctness — 0 is a value; the fill must be outside -1/0/1</p></td>
+<td><p>ok</p></td>
 </tr>
 </tbody>
 </table>
@@ -741,374 +741,388 @@ written today and is waiting for a decision.</p>
 <td><p>known: fix/data-correctness — commanded pitch, units of PITCH (degree), not counts</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<td><p>density</p></td>
+<td><p>POTDENS0</p></td>
+<td><p>kg m-3</p></td>
+<td><p>—</p></td>
+<td><p>ok</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>pressure</p></td>
 <td><p>PRES</p></td>
 <td><p>dbar</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>salinity</p></td>
 <td><p>PSAL</p></td>
 <td><p>1e-3</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>salinity_qc</p></td>
 <td><p>PSAL_QC</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>salinity_raw</p></td>
 <td><p>PSAL_RAW</p></td>
 <td><p>1e-3</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>salinity_raw_qc</p></td>
 <td><p>PSAL_RAW_QC</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>eng_rollAng</p></td>
 <td><p>ROLL</p></td>
 <td><p>degree</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>eng_rollCtl</p></td>
 <td><p>ROLL_CTL</p></td>
 <td><p>degree</p></td>
 <td><p>—</p></td>
 <td><p>known: fix/data-correctness — commanded roll, units of ROLL (degree), not counts</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sigma_t</p></td>
 <td><p>SIGMA_T</p></td>
 <td><p>kg m-3</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sigma_theta</p></td>
 <td><p>SIGTHETA</p></td>
 <td><p>kg m-3</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sound_velocity</p></td>
 <td><p>SOUND_VELOCITY</p></td>
 <td><p>m s-1</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>temperature</p></td>
 <td><p>TEMP</p></td>
 <td><p>degree_Celsius</p></td>
 <td><p>SENSOR_CTD_24520-1</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>eng_tempFreq</p></td>
 <td><p>TEMP_FREQ</p></td>
 <td><p>Hz</p></td>
 <td><p>SENSOR_CTD_24520-1</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>temperature_qc</p></td>
 <td><p>TEMP_QC</p></td>
 <td><p>—</p></td>
 <td><p>SENSOR_CTD_24520-1</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>temperature_raw</p></td>
 <td><p>TEMP_RAW</p></td>
 <td><p>degree_Celsius</p></td>
 <td><p>SENSOR_CTD_24520-1</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>temperature_raw_qc</p></td>
 <td><p>TEMP_RAW_QC</p></td>
 <td><p>—</p></td>
 <td><p>SENSOR_CTD_24520-1</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>theta</p></td>
 <td><p>THETA</p></td>
 <td><p>degree_Celsius</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>eng_vbdCC</p></td>
 <td><p>VBD_CC</p></td>
 <td><p>cm3</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>log_VBD_CNV</p></td>
 <td><p>VBD_CC_PER_CNTS</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sg_cal_vbd_cnts_per_cc</p></td>
 <td><p>VBD_CNTS_PER_CC</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sg_cal_vbd_min_cnts</p></td>
 <td><p>VBD_MIN_CNTS</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sg_cal_volmax</p></td>
 <td><p>VOLMAX</p></td>
 <td><p>m^3</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>buoyancy</p></td>
 <td><p>BUOYANCY</p></td>
 <td><p>g</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>tridentebb700chla470fdom365_fdom365</p></td>
 <td><p>CDOM</p></td>
 <td><p>1e-9</p></td>
 <td><p>SENSOR_FLUOROMETER_237790</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>tridentebb700chla470fdom365_chla470</p></td>
 <td><p>CHLA</p></td>
 <td><p>mg m-3</p></td>
 <td><p>SENSOR_FLUOROMETER_237790</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>conductivity</p></td>
 <td><p>CNDC</p></td>
 <td><p>mS cm-1</p></td>
 <td><p>SENSOR_CTD_238007</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>conductivity_qc</p></td>
 <td><p>CNDC_QC</p></td>
 <td><p>—</p></td>
 <td><p>SENSOR_CTD_238007</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>conductivity_raw</p></td>
 <td><p>CNDC_RAW</p></td>
 <td><p>mS cm-1</p></td>
 <td><p>SENSOR_CTD_238007</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>conductivity_raw_qc</p></td>
 <td><p>CNDC_RAW_QC</p></td>
 <td><p>—</p></td>
 <td><p>SENSOR_CTD_238007</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>log_C_VBD</p></td>
 <td><p>C_VBD</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>depth_avg_curr_east</p></td>
 <td><p>DAVG_CURR_EAST</p></td>
 <td><p>m s-1</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>depth_avg_curr_qc</p></td>
 <td><p>DAVG_CURR_QC</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>known: fix/data-correctness — one QC for the currents and displacements, write once under its own name</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>depth_avg_curr_north</p></td>
 <td><p>DAVG_CURR_NORTH</p></td>
 <td><p>m s-1</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>delta_time_s</p></td>
 <td><p>DELTA_TIME_S</p></td>
 <td><p>seconds</p></td>
 <td><p>—</p></td>
 <td><p>pending: may be dropped (Eleanor 2026-11-13)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>density_insitu</p></td>
 <td><p>DENSITY</p></td>
 <td><p>kg m-3</p></td>
 <td><p>SENSOR_CTD_238007</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>ctd_depth</p></td>
 <td><p>DEPTH</p></td>
 <td><p>m</p></td>
 <td><p>SENSOR_CTD_238007</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>depth</p></td>
 <td><p>DEPTH_2</p></td>
 <td><p>m</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>eng_depth</p></td>
 <td><p>DEPTH_3</p></td>
 <td><p>cm</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>east_displacement</p></td>
 <td><p>EAST_DISPLACEMENT</p></td>
 <td><p>m</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>horz_speed</p></td>
 <td><p>GLIDER_HORZ_VELO_MODEL</p></td>
 <td><p>m s-1</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>vert_speed</p></td>
 <td><p>GLIDER_VERT_VELO_MODEL</p></td>
 <td><p>m s-1</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>glide_angle</p></td>
 <td><p>GLIDE_ANGLE</p></td>
 <td><p>degree</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>speed</p></td>
 <td><p>GLIDE_SPEED</p></td>
 <td><p>m s-1</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>speed_qc</p></td>
 <td><p>GLIDE_SPEED_QC</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>sg_cal_hd_a</p></td>
 <td><p>HD_A</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>sg_cal_hd_b</p></td>
 <td><p>HD_B</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>sg_cal_hd_c</p></td>
 <td><p>HD_C</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>eng_head</p></td>
 <td><p>HEADING</p></td>
 <td><p>degree</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>latitude</p></td>
 <td><p>LATITUDE</p></td>
 <td><p>degrees_north</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>longitude</p></td>
 <td><p>LONGITUDE</p></td>
 <td><p>degrees_east</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>sg_cal_mass</p></td>
 <td><p>MASS</p></td>
 <td><p>kg</p></td>
 <td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>north_displacement</p></td>
 <td><p>NORTH_DISPLACEMENT</p></td>
 <td><p>m</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>codaTODO_O2_sat</p></td>
 <td><p>OXYSAT</p></td>
 <td><p>percent</p></td>
 <td><p>SENSOR_OXYGEN_237790</p></td>
 <td><p>ok</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>eng_pitchAng</p></td>
 <td><p>PITCH</p></td>
 <td><p>degree</p></td>
 <td><p>—</p></td>
+<td><p>ok</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
+<td><p>density</p></td>
+<td><p>POTDENS0</p></td>
+<td><p>kg m-3</p></td>
+<td><p>SENSOR_CTD_238007</p></td>
 <td><p>ok</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>

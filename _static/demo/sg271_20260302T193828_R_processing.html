@@ -345,7 +345,7 @@ section { margin: 1.4rem 0; }
     <h1>sg271 · Drygalski Trough</h1>
     <span class="masthead-type">Processing</span>
   </div>
-  <p class="sub" style="margin:0 0 0.6rem; display:flex; justify-content:space-between; gap:1rem;"><span>Every step of the conversion, in the order it ran</span><span>generated 2026-12-23 06:08 UTC</span></p>
+  <p class="sub" style="margin:0 0 0.6rem; display:flex; justify-content:space-between; gap:1rem;"><span>Every step of the conversion, in the order it ran</span><span>generated 2026-12-25 12:10 UTC</span></p>
   
 
 <nav class="page-nav">
@@ -370,7 +370,7 @@ section { margin: 1.4rem 0; }
 </nav>
 
 
-  <dl class="meta-grid"><div><dt>Glider</dt><dd>sg271 · WMO 8901140</dd></div><div><dt>Model</dt><dd>University of Washington Seaglider SGX glider</dd></div><div><dt>Project</dt><dd>PycnMix</dd></div><div><dt>Institution</dt><dd>University of Hamburg</dd></div><div><dt>Site</dt><dd>Drygalski Trough</dd></div><div><dt>Deployed</dt><dd>2026-03-02 19:24 UTC</dd></div><div><dt>Deployment position</dt><dd>72° 58.80′ S, 171° 24.50′ E</dd></div><div><dt>Duration</dt><dd>2 h 07 m</dd></div><div><dt>Dives</dt><dd>3 (1–3)</dd></div><div><dt>Max depth</dt><dd>108 m</dd></div><div><dt>Basestation</dt><dd>basestation v3.0.6 · seaglider 67.01</dd></div><div><dt>Mode</dt><dd>real time</dd></div><div><dt>Source</dt><dd>3 dive files</dd></div><div><dt>Processed</dt><dd>2026-12-23 06:08 UTC</dd></div><div><dt>Losses</dt><dd style="color:var(--warn);">⚠ 8 kinds</dd></div><div><dt>OG1 conformance</dt><dd style="color:var(--warn);">⚠ 1 mandatory not met</dd></div>
+  <dl class="meta-grid"><div><dt>Glider</dt><dd>sg271 · WMO 8901140</dd></div><div><dt>Model</dt><dd>University of Washington Seaglider SGX glider</dd></div><div><dt>Project</dt><dd>PycnMix</dd></div><div><dt>Institution</dt><dd>University of Hamburg</dd></div><div><dt>Site</dt><dd>Drygalski Trough</dd></div><div><dt>Deployed</dt><dd>2026-03-02 19:24 UTC</dd></div><div><dt>Deployment position</dt><dd>72° 58.80′ S, 171° 24.50′ E</dd></div><div><dt>Duration</dt><dd>2 h 07 m</dd></div><div><dt>Dives</dt><dd>3 (1–3)</dd></div><div><dt>Max depth</dt><dd>108 m</dd></div><div><dt>Basestation</dt><dd>basestation v3.0.6 · seaglider 67.01</dd></div><div><dt>Mode</dt><dd>real time</dd></div><div><dt>Source</dt><dd>3 dive files</dd></div><div><dt>Processed</dt><dd>2026-12-25 12:10 UTC</dd></div><div><dt>Losses</dt><dd style="color:var(--warn);">⚠ 8 kinds</dd></div><div><dt>OG1 conformance</dt><dd style="color:var(--warn);">⚠ 1 mandatory not met</dd></div>
   </dl>
   <a class="wordmark" href="https://github.com/ocean-uhh/seagliderOG1">seagliderOG1</a>
 </div>
@@ -394,7 +394,7 @@ section { margin: 1.4rem 0; }
 <td class="vars">not recorded</td><td>no: the dive&#39;s data is not written</td>
 <td class="not-recorded">log only</td><td class="code"><code>_pipeline._validate_coords</code></td></tr>
 <tr id="step-3"><td>3</td><td><span class="stage">Map names</span><br><strong>rename to OG1</strong></td><td>config/OG1_variable_names.yaml; eng_, instrument_, ctd_ and &lt;instrument&gt;_ prefixes are stripped before the lookup</td>
-<td class="vars">55: buoyancy, codaTODO_O2_sat, codaTODO_temp, conductivity, …</td><td>yes</td>
+<td class="vars">56: buoyancy, codaTODO_O2_sat, codaTODO_temp, conductivity, …</td><td>yes</td>
 <td>original_name on each variable</td><td class="code"><code>_pipeline.og1_name_mapping</code></td></tr>
 <tr id="step-4"><td>4</td><td><span class="stage">Map names</span><br><strong>shared OG1 name</strong></td><td>when several basestation variables map to one OG1 name, the first (CTD first, then not QC, then input order) keeps it; the others become NAME_2, NAME_3, without OG1 attributes</td>
 <td class="vars">6: DEPTH_2, DEPTH_3, PRES_2, PRES_3, …</td><td>yes</td>
@@ -430,7 +430,7 @@ section { margin: 1.4rem 0; }
 <td class="vars">LATITUDE_GPS, LONGITUDE_GPS, TIME_GPS</td><td>yes: adds</td>
 <td class="not-recorded">the fill of LATITUDE, LONGITUDE and DEPTH is not recorded</td><td class="code"><code>_convert.add_gps_info_to_dataset</code></td></tr>
 <tr id="step-15"><td>15</td><td><span class="stage">Derive</span><br><strong>derive variables</strong></td><td>PHASE from the OG1 phase table, then PROFILE_NUMBER, PROFILE_DIRECTION, SEGMENT_NUMBER; DEPTH_Z; POTDENS0 (and PSAL from conductivity) where the basestation has none; platform and deployment from mission.yaml</td>
-<td class="vars">29: BATTERY_PACK, BATTERY_TYPE, DEPLOYMENT_LATITUDE, DEPLOYMENT_LONGITUDE, …</td><td>yes: adds</td>
+<td class="vars">28: BATTERY_PACK, BATTERY_TYPE, DEPLOYMENT_LATITUDE, DEPLOYMENT_LONGITUDE, …</td><td>yes: adds</td>
 <td class="not-recorded">conversion_derived_variables; inputs not recorded for 25</td><td class="code"><code>tools.add_phase, tools.add_profiles, _pipeline.add_teos10_variables</code></td></tr>
 <tr id="step-16"><td>16</td><td><span class="stage">Derive</span><br><strong>sensors</strong></td><td>a SENSOR_* variable per instrument, with serial number and calibration date read from the calibration comments</td>
 <td class="vars">3: SENSOR_CTD_238007, SENSOR_FLUOROMETER_237998, SENSOR_OXYGEN_237790</td><td>yes; the per-variable sensor attribute is removed</td>
@@ -439,7 +439,7 @@ section { margin: 1.4rem 0; }
 <td class="vars">80: avg_latitude, avg_longitude, codaTODO_ontime_a, codaTODO_ontime_b, …</td><td>no: numbers become text; _FillValue and valid_* are removed</td>
 <td>storage_type on each</td><td class="code"><code>_pipeline.add_scalar_parameters</code></td></tr>
 <tr id="step-18"><td>18</td><td><span class="stage">Store</span><br><strong>storage types</strong></td><td>float64 becomes float32 unless the name contains latitude, longitude or time; an integer on the shared axis becomes float32</td>
-<td class="vars">280: absolute_salinity, buoyancy, codaTODO_compensated_O2, codaTODO_O2_sat, …</td><td>no: precision</td>
+<td class="vars">276: absolute_salinity, buoyancy, codaTODO_compensated_O2, codaTODO_O2_sat, …</td><td>no: precision</td>
 <td class="not-recorded">not recorded</td><td class="code"><code>_pipeline.set_best_dtype</code></td></tr>
 <tr id="step-19"><td>19</td><td><span class="stage">Store</span><br><strong>QC flags</strong></td><td>basestation flag text becomes int8; an empty flag becomes 6</td>
 <td class="vars">10: CNDC_QC, CNDC_RAW_QC, DAVG_CURR_EAST_QC, GLIDE_SPEED_QC, …</td><td>yes</td>
@@ -468,9 +468,9 @@ section { margin: 1.4rem 0; }
 <tr><td>GLIDER_VERT_VELO_MODEL</td><td>cm/s</td><td>m s-1</td><td>converted (×0.01)</td></tr>
 <tr><td>GLIDE_SPEED</td><td>cm/s</td><td>m s-1</td><td>converted (×0.01)</td></tr>
 <tr><td>OXYSAT</td><td>— (none)</td><td>percent</td><td>OG1 label adopted (source unlabelled)</td></tr>
+<tr><td>POTDENS0</td><td>g/m^3</td><td>kg m-3</td><td>label corrected (value unchanged)</td></tr>
 <tr><td>SIGMA_T</td><td>g/m^3</td><td>kg m-3</td><td>label corrected (value unchanged)</td></tr>
 <tr><td>VBD_CC</td><td>— (none)</td><td>cm3</td><td>OG1 label adopted (source unlabelled)</td></tr>
-<tr><td>density</td><td>g/m^3</td><td>kg m-3</td><td>label corrected (value unchanged)</td></tr>
 <tr><td>gc_ob_vertv</td><td>cm/s</td><td>m s-1</td><td>converted (×0.01)</td></tr>
 <tr><td>horz_speed_gsm</td><td>cm/s</td><td>m s-1</td><td>converted (×0.01)</td></tr>
 <tr><td>sg_cal_max_stall_speed</td><td>cm/s</td><td>m s-1</td><td>converted (×0.01)</td></tr>
@@ -480,7 +480,7 @@ section { margin: 1.4rem 0; }
 </tbody></table>
 </section>
 
-<footer>Generated by seagliderOG1 v0.3.1.post1.dev2 &nbsp;&middot;&nbsp; 2026-12-23T06:08:45+00:00</footer>
+<footer>Generated by seagliderOG1 v0.3.1.post1.dev3 &nbsp;&middot;&nbsp; 2026-12-25T12:10:14+00:00</footer>
 <script>
 document.querySelectorAll('table').forEach(function (table) {
   if (table.hasAttribute('data-nosort')) { return; }
