@@ -1439,10 +1439,10 @@ def merge_datasets_along_time(
     # Collect shared time sources before modifying datasets.
     time_sources: dict[str, list[xr.DataArray]] = {}
 
-    for dataset in split_ds.values():
+    for ds_split in split_ds.values():
         for name in all_time_names:
-            if name in dataset.variables:
-                time_sources.setdefault(name, []).append(dataset[name])
+            if name in ds_split.variables:
+                time_sources.setdefault(name, []).append(ds_split[name])
 
     def is_usable_time(source: xr.DataArray, size: int) -> bool:
         """Check that a time source matches the target dimension."""
@@ -1586,15 +1586,15 @@ def merge_datasets_along_time(
                 "have been assigned to the following new timestamps:",
             ]
 
-            for timestamp in original_times[duplicate_mask].drop_duplicates():
-                positions = original_times.index[original_times.eq(timestamp)].tolist()
+            for time in original_times[duplicate_mask].drop_duplicates():
+                positions = original_times.index[original_times.eq(time)].tolist()
 
                 new_timestamps = [
                     adjusted_times.iloc[position].isoformat() for position in positions
                 ]
 
                 description.append(
-                    f"  {timestamp.isoformat()} occurred "
+                    f"  {time.isoformat()} occurred "
                     f"{len(positions)} times.\n"
                     "    Assigned timestamps:\n"
                     + "\n".join(f"      {value}" for value in new_timestamps)

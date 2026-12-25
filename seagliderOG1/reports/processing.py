@@ -135,11 +135,11 @@ def processing_steps(
 
     """
     inputs = (record or {}).get("inputs") or []
-    renamed = [r["basestation"] for r in rows if r["fate"] == "renamed"]
+    renamed = [rr["basestation"] for rr in rows if rr["fate"] == "renamed"]
     factors = [
-        r["basestation"]
-        for r in rows
-        if r["factor"] is not None and r["factor"] != 1 and r["basestation"]
+        rr["basestation"]
+        for rr in rows
+        if rr["factor"] is not None and rr["factor"] != 1 and rr["basestation"]
     ]
     spelling = _marked(rows, "unit spelling not kept")
     relabelled = _marked(rows, "units relabelled")
@@ -147,7 +147,7 @@ def processing_steps(
     downcast = _marked(rows, "float64 → float32")
     json_text = _marked(rows, "numbers → JSON text")
     dims = ledger["dimensions"]
-    placed = sorted(d for d, info in dims.items() if info["fate"] != "skipped")
+    placed = sorted(dim for dim, info in dims.items() if info["fate"] != "skipped")
     time_sources = list(ledger["derived"].get("TIME", []))
     shifted = not str(
         ds["TIME"].attrs.get("duplicate_timestamp_adjustments", "No duplicate")
@@ -158,11 +158,15 @@ def processing_steps(
         ).values()
     )
     derived = [
-        r["name"] for r in rows if r["fate"] == "derived" and r["name"] != "TIME"
+        rr["name"] for rr in rows if rr["fate"] == "derived" and rr["name"] != "TIME"
     ]
     unrecorded = _marked(rows, "inputs not recorded")
-    qc = sorted(str(n) for n in ds.variables if str(n).endswith("_QC"))
-    sensors = sorted(str(n) for n in ds.variables if design.is_sensor(str(n)))
+    qc = sorted(
+        str(var_name) for var_name in ds.variables if str(var_name).endswith("_QC")
+    )
+    sensors = sorted(
+        str(var_name) for var_name in ds.variables if design.is_sensor(str(var_name))
+    )
     gps = "LATITUDE_GPS" in ds.variables
     dropped_fixes = ds.attrs.get("conversion_dropped_gps_fixes")
     input_ok = record is not None and "input_variables" in record
@@ -389,7 +393,7 @@ def processing_steps(
             "global attributes",
             "OG1 and ACDD attributes from mission.yaml, the first dive file and the "
             "data; the basestation history is not carried",
-            f"{len([k for k in ds.attrs if not str(k).startswith('conversion_')])} "
+            f"{len([key for key in ds.attrs if not str(key).startswith('conversion_')])} "
             "attributes",
             "later dives' values are not in the file",
             "conversion_attribute_sources; every file's values in the conversion "
@@ -410,7 +414,7 @@ def processing_steps(
     ]
     return [
         {
-            "number": i,
+            "number": ii,
             "stage": stage,
             "step": step,
             "rule": rule,
@@ -420,7 +424,7 @@ def processing_steps(
             "recorded_in_file": ok,
             "code": code,
         }
-        for i, (
+        for ii, (
             stage,
             step,
             rule,

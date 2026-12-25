@@ -1467,25 +1467,27 @@ def convert(
         raise TypeError(msg)
 
     if mission is not None:
-        cfg = dict(mission) if isinstance(mission, Mapping) else _config.load(mission)
+        config = (
+            dict(mission) if isinstance(mission, Mapping) else _config.load(mission)
+        )
         if contributors is None:
-            contributors = cfg.get("contributors")
+            contributors = config.get("contributors")
         if institutions is None:
-            institutions = cfg.get("institutions")
+            institutions = config.get("institutions")
         if platform is None:
-            platform = cfg.get("platform")
+            platform = config.get("platform")
         if deployment is None:
-            deployment = _config._merge_sections(cfg)
+            deployment = _config._merge_sections(config)
         if deployment_information is None:
-            deployment_information = cfg.get("deployment_information")
+            deployment_information = config.get("deployment_information")
         if global_attributes is None:
-            global_attributes = cfg.get("global_attributes")
+            global_attributes = config.get("global_attributes")
         if sensors is None:
-            sensors = cfg.get("sensors")
+            sensors = config.get("sensors")
         if unit_corrections is None:
-            unit_corrections = cfg.get("unit_corrections")
+            unit_corrections = config.get("unit_corrections")
         if mode is None:
-            mode = cfg.get("mode")
+            mode = config.get("mode")
     # None means "not set": the mission's mode if it had one, else the realtime default.
     # A parameter's default is never the not-set sentinel, so an explicit mode (including
     # "realtime") always wins over the mission's.
@@ -1612,9 +1614,9 @@ def convert(
     # -----------------------------------------------------------------------------
     sensor_dict = _pipeline.gather_sensor_info(list_of_datasets, overrides=sensors)
     # delete old sensor attribute if it exists and add new one
-    for var in ds_og1.data_vars:
-        if "sensor" in ds_og1[var].attrs:
-            del ds_og1[var].attrs["sensor"]
+    for var_name in ds_og1.data_vars:
+        if "sensor" in ds_og1[var_name].attrs:
+            del ds_og1[var_name].attrs["sensor"]
     ds_og1 = _pipeline.add_sensor_to_dataset(ds_og1, sensor_dict, og1_mapping)
 
     # Apply attributes
@@ -1921,17 +1923,17 @@ def convert(
     # from a user keep_variables drop; removed variables leave no trace in the output, so the
     # reconciliation can only see them if recorded here.
     removed = {
-        str(v)
+        str(vv)
         for ds in list_of_datasets
-        for v in ds.variables
-        if str(v) in vocabularies.VARIABLES_TO_DROP
+        for vv in ds.variables
+        if str(vv) in vocabularies.VARIABLES_TO_DROP
     } | set(identical_dropped)
     ds_og1.attrs["conversion_removed_variables"] = json.dumps(sorted(removed))
 
     # Distinct basestation variable names across the input dives, so the page can check that
     # the per-fate counts sum to it.
     ds_og1.attrs["conversion_input_variable_count"] = len(
-        {str(v) for ds in list_of_datasets for v in ds.variables}
+        {str(vv) for ds in list_of_datasets for vv in ds.variables}
     )
 
     # Canonical unit spellings on the variables the per-dive step does not reach: the scalars
@@ -1956,7 +1958,7 @@ def convert(
 
     # Re-fix QC flags the concat re-promoted to float, then optimise dtypes once on the
     # fully-assembled dataset (coordinates and post-concat variables included).
-    for qc_name in [v for v in ds_og1.variables if v[-2:].lower() == "qc"]:
+    for qc_name in [vv for vv in ds_og1.variables if vv[-2:].lower() == "qc"]:
         if qc_name[:-3] in ds_og1.variables or qc_name in _SHARED_QC:
             ds_og1 = tools.convert_qc_flags(ds_og1, qc_name)
 

@@ -143,11 +143,11 @@ def write(
         raise TypeError(msg)
 
     # Handle existing file
-    output_path = Path(path)
-    if output_path.exists():
+    out_path = Path(path)
+    if out_path.exists():
         if overwrite:
             _log.info("Removing existing file: %s", path)
-            output_path.unlink()
+            out_path.unlink()
         else:
             raise FileExistsError(
                 f"Output file '{path}' already exists. "
@@ -160,7 +160,7 @@ def write(
     record_attribute_sources(ds.attrs, ["tracking_id"], "derived")
 
     time_names = [
-        n for n, v in ds.variables.items() if np.issubdtype(v.dtype, np.datetime64)
+        nn for nn, vv in ds.variables.items() if np.issubdtype(vv.dtype, np.datetime64)
     ]
     for var_name in time_names:
         ds[var_name] = _encode_time(ds[var_name], var_name)

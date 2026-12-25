@@ -285,7 +285,7 @@ def convert_qc_flags(dsa: xr.Dataset, qc_name: str) -> xr.Dataset:
             )
         if isinstance(qc_attrs.get("flag_values"), str):
             qc_attrs["flag_values"] = np.array(
-                [int(v) for v in qc_attrs["flag_values"].split()], dtype="int8"
+                [int(vv) for vv in qc_attrs["flag_values"].split()], dtype="int8"
             )
         # The parent variable may be absent: an orphan QC, or a numbered name like
         # 'TEMP_QC2' whose 'TEMP_' parent does not exist (qc_name[:-3] strips only the
