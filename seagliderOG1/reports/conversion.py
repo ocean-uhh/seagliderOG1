@@ -901,13 +901,16 @@ def _unit_corrections_rows(ds: xr.Dataset) -> list[dict[str, object]]:
             continue
         written = str(attrs.get("units", ""))
         if name in ledger:
-            source, _canonical, factor = ledger[str(name)]
+            source, _canonical, factor, *offset = ledger[str(name)]
+            action = f"converted (×{factor:g})"
+            if offset:
+                action = f"{offset[0]:+g} {written} (held full density)"
             rows.append(
                 {
                     "name": str(name),
                     "original": str(source),
                     "written": written,
-                    "action": f"converted (×{factor:g})",
+                    "action": action,
                 }
             )
         elif str(attrs.get("original_units", "")) == "":

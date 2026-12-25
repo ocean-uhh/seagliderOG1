@@ -159,14 +159,14 @@ def write(
     ds.attrs["tracking_id"] = str(uuid.uuid4())
     record_attribute_sources(ds.attrs, ["tracking_id"], "derived")
 
-    for var_name in [
+    time_names = [
         n for n, v in ds.variables.items() if np.issubdtype(v.dtype, np.datetime64)
-    ]:
+    ]
+    for var_name in time_names:
         ds[var_name] = _encode_time(ds[var_name], var_name)
     encoding = _compression_encoding(ds)
-    for name, var in ds.variables.items():
-        if var.attrs.get("units") == tools.OG1_TIME_UNITS:
-            encoding.setdefault(name, {}).update(var.encoding)
+    for var_name in time_names:
+        encoding.setdefault(var_name, {}).update(ds[var_name].encoding)
     _set_coordinates(ds)
 
     ds.to_netcdf(path, encoding=encoding, format="NETCDF4", engine="netcdf4")

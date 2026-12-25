@@ -10,16 +10,24 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 
 ### Breaking changes
 
-- `DEPTH` is missing, not 0, at GPS fixes, where no pressure was measured (#TBD).
-- `PROFILE_DIRECTION` `_FillValue` is -127, not 0, so 0 (neither descending nor ascending) reads back as a value (#TBD).
-- The basestation's `density` is written as `POTDENS0`; TEOS-10 `POTDENS0` only when the basestation wrote none (#TBD).
-- QC `flag_meanings` lose the `QC_` prefix and `flag_values` are int8, not a string (#TBD).
+- `DEPTH` is missing, not 0, at GPS fixes, where no pressure was measured (#160).
+- `PROFILE_DIRECTION` `_FillValue` is -127, not 0, so 0 (neither descending nor ascending) reads back as a value (#160).
+- The basestation's `density` is written as `POTDENS0`; TEOS-10 `POTDENS0` only when the basestation wrote none (#160).
+- QC `flag_meanings` lose the `QC_` prefix and `flag_values` are int8, not a string (#160).
+- `SIGTHETA` that the basestation wrote as full density has 1000 kg m-3 subtracted, recorded in its `comment` and `conversion_units` (#161).
+- The depth-averaged current QC is `DAVG_CURR_QC`, not `DAVG_CURR_EAST_QC`; the currents and displacements name it in `ancillary_variables` (#161).
+- sg271's `legato_pressure` (identical to `ctd_pressure`) is no longer written as `PRES_2`; `conversion_identical_copies_dropped` names it (#161).
+- The wlbb2f puck temperature is written as `eng_wlbb2f_VFtemp` in counts, not `BBP_VFTEMP` in degree_Celsius (#161).
+- `PITCH_CTL` is in cm, not counts; `VOLMAX` is labelled cm3, not m^3 (#161).
 
 ### Fixed
 
-- Time units are written `seconds since 1970-01-01T00:00:00Z`, and `TIME` has no `_FillValue` (#TBD).
-- Integers are narrowed only when the type holds their minimum as well as their maximum; GPS positions and values of 2**24 or more stay float64 (#TBD).
-- `DENSITY` comment says in-situ density, not "raw, uncorrected salinity" (#TBD).
+- Time units are written `seconds since 1970-01-01T00:00:00Z`, and `TIME` has no `_FillValue` (#160).
+- Integers are narrowed only when the type holds their minimum as well as their maximum; GPS positions and values of 2**24 or more stay float64 (#160).
+- `DENSITY` comment says in-situ density, not "raw, uncorrected salinity" (#160).
+- A dive the converter rejects is named in `conversion_rejected_dives`, and its scalars, sensors and globals are not used (#161).
+- `conversion_units` and the `TIME` records of shifted and dropped timestamps cover every dive, not only the first (#161).
+- The Processing page no longer says `DEPTH` is 0 m at GPS fixes (#161).
 
 ## [0.3.1] - 2026-11-11
 

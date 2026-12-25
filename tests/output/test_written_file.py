@@ -329,3 +329,33 @@ def test_enrich_warns_on_a_replaced_value_and_records_it(
         assert sorted(named) == sorted(set(ds.attrs) - {"conversion_attribute_sources"})
     assert ledger["enriched"] == ["date_issued", "program"]
     assert {"date_modified", "tracking_id"} <= set(ledger["derived"])
+
+
+def test_identical_legato_pressure_written_once(converted_missions: dict) -> None:
+    """sg271 writes the Legato pressure twice; the file keeps ctd_pressure and names the
+    dropped copy."""
+    path, _raws = converted_missions["sg271"]
+    with xr.open_dataset(path, engine="netcdf4", decode_times=False) as ds:
+        assert "PRES_2" not in ds.variables
+        names = [ds[v].attrs.get("original_name") for v in ds.variables]
+        assert "legato_pressure" not in names
+        dropped = json.loads(ds.attrs["conversion_identical_copies_dropped"])
+        assert dropped["legato_pressure"] == {
+            "same_as": "ctd_pressure",
+            "dives": [1, 2, 3],
+        }
+
+
+def test_currents_and_displacements_point_to_one_qc(converted_missions: dict) -> None:
+    """The basestation's one depth-averaged current QC is DAVG_CURR_QC, and each variable it
+    covers names it."""
+    path, _raws = converted_missions["sg271"]
+    with xr.open_dataset(path, engine="netcdf4", decode_times=False) as ds:
+        assert ds["DAVG_CURR_QC"].dtype == np.int8
+        for name in (
+            "DAVG_CURR_EAST",
+            "DAVG_CURR_NORTH",
+            "EAST_DISPLACEMENT",
+            "NORTH_DISPLACEMENT",
+        ):
+            assert ds[name].attrs["ancillary_variables"] == "DAVG_CURR_QC", name

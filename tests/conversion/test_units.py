@@ -4,6 +4,7 @@ refusal of units that cannot be resolved.
 Data: the sg271 sample and the sg005 demo.
 """
 
+import json
 import logging
 import pathlib
 import warnings
@@ -156,12 +157,22 @@ def test_sg005_sigma_t_relabelled(sg005):
     assert sg005["SIGMA_T"].attrs["original_units"] == "g/m^3"
 
 
-def test_sg005_sigma_theta_out_of_range_left_as_is(sg005):
-    """sg005 stores sigma_theta as full density (~1027); the label is fixed but the value is not
-    changed (no auto offset) - it is left as-is to be flagged on the page, not silently altered."""
-    assert 1020 <= _median(sg005, "SIGTHETA") <= 1035
-    assert sg005["SIGTHETA"].attrs["units"] == "kg m-3"
-    assert sg005["SIGTHETA"].attrs["original_units"] == "g/m^3"
+def test_sg005_sigma_theta_full_density_offset(sg005):
+    """sg005 stores sigma_theta as full density (~1027): 1000 kg m-3 is subtracted, and the
+    comment and the conversion_units entry say so."""
+    assert 20 <= _median(sg005, "SIGTHETA") <= 35
+    attrs = sg005["SIGTHETA"].attrs
+    assert attrs["units"] == "kg m-3"
+    assert attrs["original_units"] == "g/m^3"
+    assert "1000 kg m-3 subtracted" in attrs["comment"]
+    ledger = json.loads(sg005.attrs["conversion_units"])
+    assert ledger["SIGTHETA"] == ["kg m-3", "kg m-3", 1, -1000]
+
+
+def test_sg271_sigma_theta_not_offset(sg271):
+    """sg271 sigma_theta is already the anomaly: nothing is subtracted."""
+    ledger = json.loads(sg271.attrs.get("conversion_units", "{}"))
+    assert "SIGTHETA" not in ledger
 
 
 def test_basestation_density_relabelled(sg271):

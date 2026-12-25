@@ -285,6 +285,29 @@ def test_convert_record_leaves_out_a_rejected_dive() -> None:
     assert [entry["dive"] for entry in record["inputs"]] == [1, 3]
 
 
+def test_a_rejected_dive_is_named_and_contributes_no_scalars() -> None:
+    """The file names a rejected dive, and its per-dive scalars are not kept."""
+    datasets = readers.read_mission(str(parent_dir / "data/demo_sg005"), 1, 3)
+    datasets[1] = datasets[1].drop_vars("ctd_time")
+    ds = _convert.convert(datasets)
+    assert json.loads(ds.attrs["conversion_rejected_dives"]) == [2]
+    per_dive = [
+        json.loads(str(ds[name].values))["dives"]
+        for name in ds.variables
+        if ds[name].dtype.kind in "OU" and str(ds[name].values).startswith('{"dives"')
+    ]
+    assert per_dive
+    assert all(2 not in dives for dives in per_dive)
+
+
+def test_no_rejected_dives_attribute_when_none_rejected() -> None:
+    """With every dive converted, the file carries no conversion_rejected_dives."""
+    ds = _convert.convert(
+        readers.read_mission(str(parent_dir / "data/demo_sg005"), 1, 2)
+    )
+    assert "conversion_rejected_dives" not in ds.attrs
+
+
 # --- The sidecar --------------------------------------------------------------------------
 
 
@@ -381,3 +404,30 @@ def test_conversion_sidecar_ignores_an_unreadable_or_foreign_sidecar(
     sidecar_file.write_text('{"schema": 1, "id"')
     with pytest.warns(UserWarning, match="could not be read"):
         assert _record.conversion_sidecar(path) is None
+
+
+def test_mission_records_join_every_dive() -> None:
+    """The units ledger and the TIME records cover each dive, not only the first."""
+
+    def dive(number: int, units: dict, shifts: str, dropped: int):
+        converted = xr.Dataset(
+            {"TIME": ("N_MEASUREMENTS", np.array([0.0]))},
+            attrs={"conversion_units": json.dumps(units)} if units else {},
+        )
+        converted["TIME"].attrs.update(
+            duplicate_timestamp_adjustments=shifts,
+            exact_duplicate_records_dropped=dropped,
+        )
+        return converted, xr.Dataset(attrs={"dive_number": number})
+
+    none = "No duplicate time values were found."
+    dives = [
+        dive(1, {}, none, 0),
+        dive(2, {"CNDC": ["mS/cm", "S m-1", 0.1]}, "t=5 shifted +0.5 s", 2),
+        dive(3, {"CNDC": ["mS/cm", "S m-1", 0.1]}, "t=9 shifted +0.5 s", 0),
+    ]
+    joined = _convert._mission_records([d[0] for d in dives], [d[1] for d in dives])
+    assert joined["conversion_units"] == {"CNDC": ["mS/cm", "S m-1", 0.1]}
+    text = joined["TIME"]["duplicate_timestamp_adjustments"]
+    assert "Dive 2:" in text and "Dive 3:" in text and "Dive 1:" not in text
+    assert json.loads(joined["TIME"]["exact_duplicate_records_dropped"]) == {"2": 2}

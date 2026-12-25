@@ -117,8 +117,8 @@ def add_profiles(ds: xr.Dataset) -> xr.Dataset:
     As the OG1 format defines them: a profile is a run of descent (2) or ascent (1) rows,
     numbered from 1 in time order, with ``PROFILE_NUMBER`` -9999 (its ``_FillValue``) on
     every other row; ``PROFILE_DIRECTION`` is 1 descending, -1 ascending, 0 otherwise
-    (``_FillValue`` 0); ``SEGMENT_NUMBER`` starts at 1 and increments each time the glider
-    enters surfacing (3).
+    (``_FillValue`` -127); ``SEGMENT_NUMBER`` starts at 1 and increments each time the
+    glider enters surfacing (3).
 
     Parameters
     ----------
@@ -292,10 +292,11 @@ def convert_qc_flags(dsa: xr.Dataset, qc_name: str) -> xr.Dataset:
         # '_QC' suffix). Guard before dereferencing dsa[var_name].
         parent_present = var_name in dsa.variables
         # Add a long_name attribute to the QC variable
-        parent_long_name = (
-            dsa[var_name].attrs.get("long_name", "") if parent_present else ""
-        )
-        dsa[qc_name].attrs["long_name"] = f"{parent_long_name} quality flag".strip()
+        if parent_present:
+            parent_long_name = dsa[var_name].attrs.get("long_name", "")
+            dsa[qc_name].attrs["long_name"] = f"{parent_long_name} quality flag".strip()
+        else:
+            dsa[qc_name].attrs.setdefault("long_name", "quality flag")
         dsa[qc_name].attrs["standard_name"] = "status_flag"
         # Mention the QC variable in the parent's attributes, when the parent exists.
         if parent_present:
