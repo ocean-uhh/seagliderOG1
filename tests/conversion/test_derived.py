@@ -24,7 +24,9 @@ SG271 = (
 @pytest.fixture(scope="module")
 def sg271_og1(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
     """Return an OG1 file converted from sg271 dives 1-3 (basestation 3.0.6)."""
-    return _convert._convert_mission(SG271, tmp_path_factory.mktemp("sg271_og1"))
+    return _convert._convert_mission(
+        SG271, tmp_path_factory.mktemp("sg271_og1"), files="full"
+    )
 
 
 # --- TEOS-10 ------------------------------------------------------------------------------

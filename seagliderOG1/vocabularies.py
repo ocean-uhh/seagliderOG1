@@ -405,6 +405,8 @@ UNITS = _units.merge_tables(
             "secs": 1.0,
         },  # sg271 delta_time_s; basestation log parameters
         "mg m-3": {"micrograms/liter": 1.0},  # sg005 wlbb2f chla; 1 ug/L = 1 mg/m3
+        "mmol m-3": {"micromoles/L": 1.0},  # sg271 coda oxygen; 1 umol/L = 1 mmol/m3
+        "m-1 sr-1": {"meter^-1 steradian^-1": 1.0},  # sg271 tridente bb700
         "cm3": {"cc": 1.0},  # basestation eng_vbdCC; 1 cc = 1 cm3
         "kg m-3": {
             "kg/m^3": 1.0
@@ -511,6 +513,15 @@ DROP_RECOMMENDATIONS = {
         "saturation, a different quantity, so this is not mapped to OXYSAT."
     ),
 }
+
+# A note added to the comment of a variable whose OG1 name was chosen without the sensor's
+# documentation, keyed by the name OG1_variable_names.yaml maps.
+with (CONFIG_DIR / "OG1_variable_name_notes.yaml").open() as file:
+    VARIABLE_NAME_NOTES = yaml.safe_load(file)
+
+# Which variables the OG1 file holds; the full file holds all (see the file's header).
+with (CONFIG_DIR / "OG1_file_variables.yaml").open() as file:
+    OG1_FILE_VARIABLES = yaml.safe_load(file)
 
 # Variable attribute vocabularies for OG1 format
 # Reference: http://vocab.nerc.ac.uk/scheme/OG1/current/

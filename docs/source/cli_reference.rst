@@ -35,17 +35,23 @@ determines the data-mode suffix of the output id: ``realtime`` gives the suffix 
 Report pages
 ------------
 
-``seagliderOG1 report FILE.nc`` writes the HTML report pages for a written OG1 file —
-``<id>_conversion.html`` and, beside it, ``_variables``, ``_processing``, ``_phase``,
+``seagliderOG1 report <id>_full.nc`` writes the HTML report pages for a written full file —
+``<id>_full_conversion.html`` and, beside it, ``_variables``, ``_processing``, ``_phase``,
 ``_basestation`` and ``_og1`` — beside the file by default, directly into ``-o DIR``, or into
 ``ROOT/<id>/`` with ``--report-dir ROOT``, so the pages can live apart from the archived data.
-It reads the OG1 file and its conversion record; it does not convert again. ``process
+It reads the full file and its conversion record; it does not convert again. The
+``_og1`` page describes the OG1 file when ``process`` writes both. ``process
 --report`` (or ``report: true`` in ``mission.yaml``) writes the same pages as it converts, and
 ``process --report-dir ROOT`` puts them under ROOT. An existing page is refused unless
 ``--force``. ``inspect`` prints text only. See :ref:`conversion_page` for what each page
 shows.
 
-``process`` also writes ``<id>_conversion.json`` beside each OG1 file: the input files (name,
+``process`` writes the OG1 file ``<id>.nc`` and the full file ``<id>_full.nc``; ``--files og1``
+or ``--files full`` writes one of them alone (``--report`` needs the full file). The OG1 file
+holds the variables listed in ``config/OG1_file_variables.yaml``; the full file holds every
+variable.
+
+``process`` also writes ``<id>_full_conversion.json`` beside the full file: the input files (name,
 size, dive number, dimension lengths and global-attribute count) and which dives each
 basestation variable was present in and had values in.
 It also holds each input variable's dimensions, units, dtype and value count. The report pages

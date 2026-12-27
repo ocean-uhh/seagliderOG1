@@ -25,10 +25,12 @@ changed over time. OG1 is a single, CF-compliant layout for sharing glider data.
 
 **Outputs**
 
-* one OG1 file per mission, all dive-climb cycles concatenated onto a single measurement axis
-  (``sg_data_point`` becomes ``N_MEASUREMENTS``);
-* a conversion record ``<id>_conversion.json`` beside it (what was renamed, merged and dropped,
-  and each variable's per-dive presence);
+* two files per mission, all dive-climb cycles concatenated onto a single measurement axis
+  (``sg_data_point`` becomes ``N_MEASUREMENTS``): the OG1 file ``<id>.nc``, which holds the
+  variables listed in ``config/OG1_file_variables.yaml``, and the full file ``<id>_full.nc``,
+  which holds every variable (``process --files`` writes one of them alone);
+* a conversion record ``<id>_full_conversion.json`` beside the full file (what was renamed,
+  merged and dropped, and each variable's per-dive presence);
 * optionally the HTML report pages (see :ref:`conversion_page`).
 
 **Overall action** — concatenate the dives onto one measurement axis; rename variables to OG1,
@@ -227,8 +229,8 @@ part-way through, or present but off, makes the files disagree. The converter wo
 union of the variables, so the OG1 file has one variable where the inputs had it on some dives
 and not others, and cannot say which dives that was.
 
-``seagliderOG1.process`` (and the ``process`` CLI) records this in ``<id>_conversion.json`` beside
-the OG1 file. For each basestation variable it gives the runs of dives it is *present* in (the
+``seagliderOG1.process`` (and the ``process`` CLI) records this in ``<id>_full_conversion.json``
+beside the full file. For each basestation variable it gives the runs of dives it is *present* in (the
 variable exists in the file) and *valid* in (present, with at least one non-missing value). The
 conversion record also lists the input files, records the ``dives``, ``platform`` and ``institutions`` values
 the conversion was given (not for a draft) and the basestation ``institution`` global's registry

@@ -110,9 +110,10 @@ def test_process_writes_from_the_config(tmp_path: pathlib.Path):
     path = sg.process(
         DEMO_YAML, output_dir=tmp_path, dives=(1, 1), overwrite=True, report=True
     )
-    assert path.exists() and path.parent == tmp_path
-    assert writers.conversion_path(path, ".html").exists()
-    assert writers.conversion_path(path, ".json").exists()
+    full = writers.full_path(path)
+    assert path.exists() and full.exists() and path.parent == tmp_path
+    assert writers.conversion_path(full, ".html").exists()
+    assert writers.conversion_path(full, ".json").exists()
 
 
 def test_process_accepts_a_loaded_and_tweaked_mapping(tmp_path: pathlib.Path):
@@ -207,13 +208,16 @@ def test_process_mission_dives_and_keep_variables(tmp_path: pathlib.Path) -> Non
 
 
 def test_process_mission_report_writes_the_page(tmp_path: pathlib.Path) -> None:
-    """report=True writes <id>_conversion.html beside the file; an existing page is refused."""
+    """report=True writes <id>_full_conversion.html beside the files; an existing page is
+    refused."""
     path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 1), report=True)
-    page = tmp_path / f"{path.stem}_conversion.html"
+    full = writers.full_path(path)
+    page = tmp_path / f"{full.stem}_conversion.html"
     assert page.is_file()
     assert path.stem in page.read_text(encoding="utf-8")
 
     path.unlink()  # only the page is left: still refused, and nothing is written
+    full.unlink()
     with pytest.raises(FileExistsError) as exc:
         _convert._convert_mission(_SG005, tmp_path, dives=(1, 1), report=True)
     assert exc.value.filename == str(page)
@@ -229,10 +233,12 @@ def test_process_mission_report_dir_checks_the_page_before_writing(
     path = _convert._convert_mission(
         _SG005, out, dives=(1, 1), report=True, report_dir=site
     )
-    page = site / path.stem / f"{path.stem}_conversion.html"
+    full = writers.full_path(path)
+    page = site / full.stem / f"{full.stem}_conversion.html"
     assert page.is_file()
     assert not list(out.glob("*.html"))
     path.unlink()
+    full.unlink()
     with pytest.raises(FileExistsError) as excinfo:
         _convert._convert_mission(
             _SG005, out, dives=(1, 1), report=True, report_dir=site

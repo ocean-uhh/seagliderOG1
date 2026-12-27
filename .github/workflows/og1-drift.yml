@@ -29,4 +29,4 @@ jobs:
           mkdir -p og1-check && cd og1-check
           seagliderOG1 init --example sg271.yaml
           seagliderOG1 process sg271.yaml
-      - run: python scripts/check_og1.py og1-check/sg271_*.nc tests/data/og1_known_findings.txt
+      - run: python scripts/check_og1.py og1-check/sg271_*_R.nc tests/data/og1_known_findings.txt

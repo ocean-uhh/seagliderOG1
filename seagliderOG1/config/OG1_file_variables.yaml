@@ -1,0 +1,39 @@
+# Which variables of a converted dataset are written to the OG1 file (<id>.nc).
+# The full file (<id>_full.nc) holds all of them.
+#
+# A variable goes in the OG1 file when
+#   - it carries a vocabulary link and is not listed under exclude, or
+#   - it is listed under include, or
+#   - it is OG1-mandatory (TIME, LATITUDE, LONGITUDE, DEPTH, the TRAJECTORY,
+#     PROFILE and PHASE variables, and the PLATFORM_*, SENSOR_* and DEPLOYMENT_*
+#     variables), or
+#   - it is the _QC flag of a variable that goes in.
+
+# Values that follow from other variables in the OG1 file: the file keeps DEPTH and
+# POTDENS0 as the one density, and leaves these to the full file.
+exclude:
+  - DENSITY
+  - SIGMA_T
+  - SIGTHETA
+  - THETA
+  - SOUND_VELOCITY
+  - PSAL_RAW
+
+# Variables without a vocabulary link that the OG1 file keeps: the GPS fix times, and
+# the inputs gliderflightOG1 reads to fit the flight model, under their current names.
+include:
+  - TIME_GPS
+  - VBD_CC
+  - C_VBD
+  - VOLMAX
+  - VBD_BIAS
+  - VBD_CC_PER_CNTS
+  - VBD_MIN_CNTS
+  - MASS
+  - HD_A
+  - HD_B
+  - HD_C
+  - sg_cal_abs_compress
+  - sg_cal_therm_expan
+  - sg_cal_temp_ref
+  - sg_cal_rho0

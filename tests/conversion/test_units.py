@@ -35,7 +35,9 @@ EXPECTED_SAMPLE_UNITS = {
     ("g/kg", "g kg-1"): ("g kg-1", 1.0),
     ("m/s", "m s-1"): ("m s-1", 1.0),
     ("meters", "m"): ("m", 1.0),
+    ("meter^-1 steradian^-1", "m-1 sr-1"): ("m-1 sr-1", 1.0),
     ("micrograms/liter", "mg m-3"): ("mg m-3", 1.0),
+    ("micromoles/L", "mmol m-3"): ("mmol m-3", 1.0),
     ("s", "seconds"): ("seconds", 1.0),
 }
 

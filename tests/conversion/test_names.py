@@ -180,12 +180,12 @@ def test_raw_count_channels_keep_their_names_and_are_counts():
     assert ds["BBP700_REF"].attrs["units"] == "counts"
 
 
-def test_tridente_bb700_keeps_its_name_and_units():
-    """A Tridente bb700 (a volume scattering function) is not mapped to BBP700.
+def test_tridente_bb700_is_beta700_not_bbp700():
+    """A Tridente bb700 (a volume scattering function, m-1 sr-1) is mapped to BETA700.
 
-    Synthetic, for the name mapping only (no basestation-3 file is in the test data): the
-    chla470 channel beside it shows the instrument-prefix stripping still runs, so bb700 is
-    unmapped because the config no longer names it, not because the prefix went unseen.
+    Synthetic, for the name mapping only: the chla470 channel beside it shows the
+    instrument-prefix stripping runs. BBP700 is particulate backscattering in m-1, a
+    quantity calculated from the volume scattering function, so bb700 is not BBP700.
     """
     dim = "tridentebb700chla470fdom365_data_point"
     units = "meter^-1 steradian^-1"
@@ -202,17 +202,11 @@ def test_tridente_bb700_keeps_its_name_and_units():
     )
     mapping, _ = _pipeline.og1_name_mapping([ds])
     og1 = dict(zip(mapping["original_name"], mapping["OG1_name"], strict=True))
-    assert (
-        og1["tridentebb700chla470fdom365_chla470"] == "CHLA"
-    )  # prefix stripping is live
-    assert pd.isna(og1["tridentebb700chla470fdom365_bb700"])  # passes through by name
-    # Its stated units are kept: the counts label applies only to unit-less raw counts.
-    assert not _convert._is_raw_count(
-        "tridentebb700chla470fdom365_bb700", {"units": units}
-    )
-    # The three uncalibrated sources unmapped here stay unmapped (computed backscatter
-    # names such as particulate_backscatter may still map to BBP700).
-    for raw in ("bb700", "redCount", "blueCount"):
+    assert og1["tridentebb700chla470fdom365_chla470"] == "CHLA"
+    assert og1["tridentebb700chla470fdom365_bb700"] == "BETA700"
+    assert vocabularies.unit_factor(units, "m-1 sr-1") == 1.0
+    # The two uncalibrated counts stay unmapped.
+    for raw in ("redCount", "blueCount"):
         assert raw not in vocabularies.standard_names, raw
 
 

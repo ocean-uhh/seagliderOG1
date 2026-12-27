@@ -306,6 +306,27 @@ def phase_page_path(path: str | Path) -> Path:
     return page_path(path, "phase")
 
 
+def full_path(path: str | Path) -> Path:
+    """Return the full file beside an OG1 file: ``<stem>_full.nc``.
+
+    The full file holds every variable of the conversion; the OG1 file holds those
+    listed by :func:`seagliderOG1._convert.og1_file_variables`.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        The OG1 netCDF file.
+
+    Returns
+    -------
+    pathlib.Path
+        The path, in the same directory as ``path``.
+
+    """
+    path = Path(path)
+    return path.with_name(f"{path.stem}_full.nc")
+
+
 def conversion_path(path: str | Path, suffix: str) -> Path:
     """Return a conversion output beside an OG1 file: ``<stem>_conversion<suffix>``.
 

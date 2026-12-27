@@ -562,18 +562,25 @@ def render_og1(path: str | Path, *, title: str | None = None) -> str:
 
 
 def write_og1_page(
-    nc_path: str | Path, conversion_page: str | Path, *, title: str | None = None
+    nc_path: str | Path,
+    conversion_page: str | Path,
+    *,
+    title: str | None = None,
+    og1_path: str | Path | None = None,
 ) -> Path:
     """Write the OG1 format page beside the conversion page and return it.
 
     Parameters
     ----------
     nc_path : str or pathlib.Path
-        The OG1 file.
+        The file the conversion page describes; the page is named after it.
     conversion_page : str or pathlib.Path
         Where its conversion page was written; this page goes in the same folder.
     title : str, optional
         Page title; the file name by default.
+    og1_path : str or pathlib.Path, optional
+        The OG1 file written beside a full file ``nc_path``; the page describes it.
+        Default is None (the page describes ``nc_path``).
 
     Returns
     -------
@@ -582,5 +589,5 @@ def write_og1_page(
 
     """
     return _pages.write_page(
-        nc_path, conversion_page, "og1", render_og1(nc_path, title=title)
+        nc_path, conversion_page, "og1", render_og1(og1_path or nc_path, title=title)
     )

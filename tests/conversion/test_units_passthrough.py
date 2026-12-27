@@ -21,7 +21,9 @@ SG271 = ROOT / "seagliderOG1" / "data" / "sg271"
 
 @pytest.fixture(scope="module")
 def sg271_file(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
-    return _convert._convert_mission(SG271, tmp_path_factory.mktemp("sg271_units"))
+    return _convert._convert_mission(
+        SG271, tmp_path_factory.mktemp("sg271_units"), files="full"
+    )
 
 
 def _raw(name: str) -> np.ndarray:

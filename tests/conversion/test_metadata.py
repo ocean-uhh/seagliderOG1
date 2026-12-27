@@ -110,6 +110,7 @@ def test_bundled_example_writes_platform_vocabularies(tmp_path: pathlib.Path) ->
         contributors=config["contributors"],
         institutions=config["institutions"],
         platform=config["platform"],
+        files="full",
     )
     with xr.open_dataset(path, engine="netcdf4", decode_timedelta=False) as ds:
         assert (
@@ -373,7 +374,7 @@ def test_date_created_is_the_conversion_time_in_utc(tmp_path: pathlib.Path) -> N
     from datetime import UTC, datetime, timedelta
 
     start = datetime.now(UTC).replace(microsecond=0)
-    path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 1))
+    path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 1), files="full")
     with xr.open_dataset(path, engine="netcdf4", decode_timedelta=False) as ds:
         created = datetime.strptime(ds.attrs["date_created"], "%Y%m%dT%H%M%S")
         assert ds.attrs["date_modified"] == ds.attrs["date_created"]

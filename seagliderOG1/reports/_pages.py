@@ -200,6 +200,7 @@ def write_linked_pages(
     conversion_page: str | Path,
     *,
     title: str | None = None,
+    og1_path: str | Path | None = None,
 ) -> list[Path]:
     """Write the pages the conversion page links to, beside it, and return them.
 
@@ -217,6 +218,9 @@ def write_linked_pages(
         Where its conversion page was written; the others go in the same folder.
     title : str, optional
         Page title; the file name by default.
+    og1_path : str or pathlib.Path, optional
+        The OG1 file written beside a full file ``nc_path``; the OG1 format page
+        describes it. Default is None (the page describes ``nc_path``).
 
     Returns
     -------
@@ -243,5 +247,7 @@ def write_linked_pages(
     if og1_file and (page := write_phase_page(nc_path, conversion_page, title=title)):
         written.append(page)
     if og1_file:
-        written.append(write_og1_page(nc_path, conversion_page, title=title))
+        written.append(
+            write_og1_page(nc_path, conversion_page, title=title, og1_path=og1_path)
+        )
     return written

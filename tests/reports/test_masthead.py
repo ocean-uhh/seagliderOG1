@@ -14,7 +14,7 @@ SG271 = ROOT / "seagliderOG1" / "data" / "sg271"
 @pytest.fixture(scope="module")
 def sg271(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
     return _convert._convert_mission(
-        SG271, tmp_path_factory.mktemp("sg271_masthead"), report=True
+        SG271, tmp_path_factory.mktemp("sg271_masthead"), report=True, files="full"
     )
 
 
@@ -22,7 +22,7 @@ def test_title_and_facts(sg271):
     """Without a site the title is the file's id; the grid holds the deployment's facts,
     the position in degrees and minutes, and the losses as a warning."""
     m = _masthead.masthead(sg271, "conversion")
-    assert m["title"] == sg271.stem
+    assert m["title"] == sg271.stem.removesuffix("_full")
     assert (m["type"], m["role"]) == ("Conversion", "landing")
     facts = {label: (value, warn) for label, value, warn in m["facts"]}
     assert facts["Glider"][0].startswith("sg271")

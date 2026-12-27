@@ -75,11 +75,21 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
         help="skip a mission whose output file already exists",
     )
     parser.add_argument(
+        "--files",
+        choices=("both", "og1", "full"),
+        default="both",
+        help=(
+            "which files to write: the OG1 file <id>.nc and the full file "
+            "<id>_full.nc (default both), or one of them"
+        ),
+    )
+    parser.add_argument(
         "--report",
         action="store_true",
         help=(
-            "also write the HTML pages <id>_conversion.html, <id>_variables.html, "
-            "<id>_processing.html and <id>_phase.html beside each file"
+            "also write the HTML pages <id>_full_conversion.html, "
+            "<id>_full_variables.html, <id>_full_processing.html and "
+            "<id>_full_phase.html beside each file (needs the full file)"
         ),
     )
     parser.add_argument(
@@ -190,7 +200,7 @@ def run(args: argparse.Namespace) -> int:
         (see the CLI family convention).
 
     """
-    from seagliderOG1 import _convert, readers
+    from seagliderOG1 import _convert, readers, writers
 
     config_path = pathlib.Path(args.config)
     if not config_path.is_file():
@@ -221,6 +231,12 @@ def run(args: argparse.Namespace) -> int:
     keep_variables = config.get("keep_variables")
     drop_variables = config.get("drop_variables")
     report = bool(args.report or args.report_dir or config.get("report", False))
+    if report and args.files == "og1":
+        print(
+            "error: the report pages read the full file; use --files both with --report",
+            file=sys.stderr,
+        )
+        return 1
 
     try:
         missions = readers.discover_missions(str(source_path))
@@ -252,8 +268,10 @@ def run(args: argparse.Namespace) -> int:
                 else (max(mission.dives) if mission.dives else "?")
             )
             page_dir = f"{args.report_dir}/<id>" if args.report_dir else output_dir
-            page = f" + {page_dir}/<id>_conversion.html" if report else ""
-            print(f"{mission.path} dives [{lo}, {hi}] -> {output_dir}/<id>.nc{page}")
+            page = f" + {page_dir}/<id>_full_conversion.html" if report else ""
+            file_names = {"both": "<id>.nc, <id>_full.nc", "og1": "<id>.nc"}
+            written = file_names.get(args.files, "<id>_full.nc")
+            print(f"{mission.path} dives [{lo}, {hi}] -> {output_dir}/{written}{page}")
         print(f"{len(selected)} would convert, 0 skipped, 0 failed")
         return 0
 
@@ -280,6 +298,7 @@ def run(args: argparse.Namespace) -> int:
                 overwrite=args.force,
                 report=report,
                 report_dir=args.report_dir,
+                files=args.files,
             )
         except FileExistsError as exc:
             if args.skip_existing:
@@ -300,7 +319,11 @@ def run(args: argparse.Namespace) -> int:
             failed += 1
             continue
         print(f"wrote {out_path}")
-        _print_presence(out_path, report, args.report_dir)
+        # The record (and the pages) belong to the full file, when one is written.
+        record_path = writers.full_path(out_path) if args.files == "both" else out_path
+        if record_path != out_path:
+            print(f"wrote {record_path}")
+        _print_presence(record_path, report, args.report_dir)
         converted += 1
 
     print(f"{converted} converted, {skipped} skipped, {failed} failed")

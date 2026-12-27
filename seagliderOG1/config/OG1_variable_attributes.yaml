@@ -208,6 +208,11 @@ DOXY:
   valid_max: 425
   valid_min: 0
   vocabulary: http://vocab.nerc.ac.uk/collection/OG1/current/DOXY/
+MOLAR_DOXY:
+  long_name: Uncompensated (pressure and salinity) oxygen concentration reported by the oxygen sensor
+  observation_type: measured
+  units: mmol m-3
+  vocabulary: http://vocab.nerc.ac.uk/collection/OG1/current/MOLDOXY/
 TIME_DOXY:
   long_name: time for oxygen concentration in GMT epoch format
 OXYSAT:
@@ -383,6 +388,11 @@ AD2CP_PRES:
   valid_max: 2000
   valid_min: 0
   vocabulary: http://vocab.nerc.ac.uk/collection/OG1/current/PRES/
+BETA700:
+  long_name: Total angle specific volume from backscattering sensor at 700 nanometers
+  observation_type: measured
+  units: m-1 sr-1
+  vocabulary: http://vocab.nerc.ac.uk/collection/OG1/current/BETA700/
 BBP700:
   long_name: Particle backscattering at 700 nanometers.
   observation_type: calculated

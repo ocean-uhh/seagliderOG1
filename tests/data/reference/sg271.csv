@@ -1,6 +1,7 @@
 # Reference of the written OG1 file for sg271 (bundled raw files, no mission file).
 # Regenerate only for an intended output change: SEAGLIDEROG1_UPDATE_REFERENCE=1 pytest tests/output/test_reference.py
 variable,dtype,dims,units,fill_value,count,min,median,max
+BETA700,float32,N_MEASUREMENTS,m-1 sr-1,nan,1957,7.9999998e-05,0.000119999997,0.00233000005
 BUOYANCY,float32,N_MEASUREMENTS,g,nan,3706,-280.361481,38.3135376,444.842224
 CDOM,float32,N_MEASUREMENTS,1e-9,nan,1957,1.32000005,1.55200005,1.97800004
 CHLA,float32,N_MEASUREMENTS,mg m-3,nan,1957,0.0790000036,0.442999989,43.512001
@@ -22,6 +23,7 @@ DEPTH,float32,N_MEASUREMENTS,m,nan,3904,0.00197942322,38.0261192,107.54834
 DEPTH_2,float32,N_MEASUREMENTS,m,nan,721,0.219159096,36.5066643,108.425102
 DEPTH_3,float32,N_MEASUREMENTS,cm,nan,721,22,3665,10887
 DEPTH_Z,float32,N_MEASUREMENTS,m,nan,3904,-107.54834,-38.0261192,-0.00197942322
+DOXY,float32,N_MEASUREMENTS,mmol m-3,nan,1956,256.772095,327.954895,585.895691
 EAST_DISPLACEMENT,float32,N_MEASUREMENTS,m,nan,3904,-0.217972398,0.0588106625,1.08502245
 GLIDER_FIRMWARE_VERSION,<U15,,,,1,,,
 GLIDER_HORZ_VELO_MODEL,float32,N_MEASUREMENTS,m s-1,nan,3872,0,0.197799429,0.323535502
@@ -44,6 +46,7 @@ LATITUDE_GPS,float64,N_MEASUREMENTS,degrees_north,nan,9,-72.9812167,-72.98065,-7
 LONGITUDE,float64,N_MEASUREMENTS,degrees_east,nan,3913,171.408467,171.427054,171.437433
 LONGITUDE_GPS,float64,N_MEASUREMENTS,degrees_east,nan,9,171.408467,171.419367,171.437433
 MASS,float32,,kg,nan,1,72.8669968,72.8669968,72.8669968
+MOLAR_DOXY,float32,N_MEASUREMENTS,mmol m-3,nan,1956,328.858612,419.685852,750.258484
 NORTH_DISPLACEMENT,float32,N_MEASUREMENTS,m,nan,3904,-0.210352063,0.0922074206,0.698836088
 OXYSAT,float32,N_MEASUREMENTS,percent,nan,1956,70.2730026,90.6759987,160.683105
 PHASE,int8,N_MEASUREMENTS,1,0,9309,1,2,5
@@ -89,7 +92,6 @@ absolute_salinity,float32,N_MEASUREMENTS,g kg-1,nan,3866,33.8672943,34.3192253,3
 avg_latitude,<U77,,degrees_north,,1,,,
 avg_longitude,<U62,,degrees_east,,1,,,
 codaTODO,|S8,,,,1,,,
-codaTODO_compensated_O2,float32,N_MEASUREMENTS,micromoles/L,nan,1956,256.772095,327.954895,585.895691
 codaTODO_ontime_a,<U49,,seconds,,1,,,
 codaTODO_ontime_b,<U49,,seconds,,1,,,
 codaTODO_phase,float32,N_MEASUREMENTS,,nan,1956,16.3775005,21.98915,24.5699005
@@ -101,7 +103,6 @@ codaTODO_stoptime_a,<U62,,,,1,,,
 codaTODO_stoptime_b,<U62,,,,1,,,
 codaTODO_timeouts_a,int32,,,,1,0,0,0
 codaTODO_timeouts_b,<U37,,,,1,,,
-codaTODO_uncompensated_O2,float32,N_MEASUREMENTS,micromoles/L,nan,1956,328.858612,419.685852,750.258484
 conservative_temperature,float32,N_MEASUREMENTS,degree_Celsius,nan,3866,-1.07644475,-0.854559183,-0.429947674
 depth_avg_curr_east_gsm,<U87,,m s-1,,1,,,
 depth_avg_curr_error,<U87,,m s-1,,1,,,
@@ -544,7 +545,6 @@ surface_curr_north,<U70,,cm/s,,1,,,
 surface_curr_qc,|S1,,,,1,,,
 total_flight_time_s,<U83,,seconds,,1,,,
 tridentebb700chla470fdom365,|S27,,,,1,,,
-tridentebb700chla470fdom365_bb700,float32,N_MEASUREMENTS,meter^-1 steradian^-1,nan,1957,7.9999998e-05,0.000119999997,0.00233000005
 tridentebb700chla470fdom365_ontime_a,<U47,,seconds,,1,,,
 tridentebb700chla470fdom365_ontime_b,<U47,,seconds,,1,,,
 tridentebb700chla470fdom365_samples_a,<U41,,,,1,,,

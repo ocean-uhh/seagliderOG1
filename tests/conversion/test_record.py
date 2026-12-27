@@ -315,7 +315,7 @@ def test_process_mission_writes_the_sidecar_bound_to_the_file(
     tmp_path: pathlib.Path,
 ) -> None:
     """The sidecar sits beside the file, binds by id/date_created, and adds nothing to it."""
-    path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 2))
+    path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 2), files="full")
     sidecar = _record.conversion_sidecar(path)
     assert sidecar is not None
     assert [entry["dive"] for entry in sidecar["inputs"]] == [1, 2]
@@ -331,7 +331,7 @@ def test_sidecar_inputs_record_dimension_lengths_and_global_count(
 ) -> None:
     """Each input record carries the file's dimension lengths and global-attribute count."""
     datasets = readers.read_mission(str(_SG005), 1, 2)
-    path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 2))
+    path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 2), files="full")
     inputs = _record.conversion_sidecar(path)["inputs"]
     by_dive = {entry["dive"]: entry for entry in inputs}
     for ds in datasets:
@@ -342,7 +342,9 @@ def test_sidecar_inputs_record_dimension_lengths_and_global_count(
 
     # A sidecar left beside a deleted file is stale: it is replaced, not refused.
     path.unlink()
-    assert _convert._convert_mission(_SG005, tmp_path, dives=(1, 1)) == path
+    assert (
+        _convert._convert_mission(_SG005, tmp_path, dives=(1, 1), files="full") == path
+    )
     assert _record.conversion_sidecar(path)["presence"]["dives"] == [1]
 
 

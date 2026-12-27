@@ -63,6 +63,7 @@ sg005,sg_cal_volmax,VOLMAX,cm3,,pending: flight-model names (Eleanor's slides)
 sg271,buoyancy,BUOYANCY,g,,pending: flight-model names (Eleanor's slides)
 sg271,tridentebb700chla470fdom365_fdom365,CDOM,1e-9,SENSOR_FLUOROMETER_237790,ok
 sg271,tridentebb700chla470fdom365_chla470,CHLA,mg m-3,SENSOR_FLUOROMETER_237790,ok
+sg271,tridentebb700chla470fdom365_bb700,BETA700,m-1 sr-1,SENSOR_FLUOROMETER_237790,ok
 sg271,conductivity,CNDC,mS cm-1,SENSOR_CTD_238007,ok
 sg271,conductivity_qc,CNDC_QC,,SENSOR_CTD_238007,ok
 sg271,conductivity_raw,CNDC_RAW,mS cm-1,SENSOR_CTD_238007,ok
@@ -91,6 +92,8 @@ sg271,longitude,LONGITUDE,degrees_east,,ok
 sg271,sg_cal_mass,MASS,kg,,ok
 sg271,north_displacement,NORTH_DISPLACEMENT,m,,pending: flight-model names (Eleanor's slides)
 sg271,codaTODO_O2_sat,OXYSAT,percent,SENSOR_OXYGEN_237790,ok
+sg271,codaTODO_compensated_O2,DOXY,mmol m-3,SENSOR_OXYGEN_237790,ok
+sg271,codaTODO_uncompensated_O2,MOLAR_DOXY,mmol m-3,SENSOR_OXYGEN_237790,ok
 sg271,eng_pitchAng,PITCH,degree,,ok
 sg271,density,POTDENS0,kg m-3,SENSOR_CTD_238007,ok
 sg271,ctd_pressure,PRES,dbar,SENSOR_CTD_238007,ok
