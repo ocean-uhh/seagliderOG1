@@ -131,13 +131,19 @@ corrected to ``kg m-3`` before conversion, so no factor runs and the output equa
 value; the basestation label is kept in ``original_units`` with a note in ``comment``, and the
 correction is logged.
 
-The converter does **not** silently change a value because it is out of range. The one exception is
-a refusal, not a change: if a unit conversion moved a value outside the OG1 variable's
-``valid_min`` / ``valid_max`` and undoing the conversion lands it back in range, the basestation
-label is wrong and the conversion raises ``UnitsError`` rather than writing a file off by a unit
-factor. Any other out-of-range value is left as-is and flagged on the conversion page (for example
-basestation 2.8 stores ``sigma_theta`` as full density, ~1027, not the anomaly its name implies).
-Use ``drop_variables`` or a ``mission.yaml`` override to act on what the page flags; the page also
+The converter does **not** silently change a value because it is out of range. Two cases are
+handled, and both are visible in the file:
+
+* A sigma variable (``SIGTHETA``, ``SIGMA_T``) whose median is above 900 kg m-3 holds full density,
+  not the anomaly its name implies (basestation 2.8 writes ``sigma_theta`` as ~1027). 1000 kg m-3
+  is subtracted, and the variable's ``comment`` and its ``conversion_units`` entry
+  ``[units, units, 1, -1000]`` say so.
+* If a unit conversion moved a value outside the OG1 variable's ``valid_min`` / ``valid_max`` and
+  undoing the conversion lands it back in range, the basestation label is wrong and the conversion
+  raises ``UnitsError`` rather than writing a file off by a unit factor.
+
+Any other out-of-range value is left as-is, with a warning in the log.
+Use ``drop_variables`` or a ``mission.yaml`` override to act on it; the page also
 recommends variables to drop where OG1 defines the name for a different quantity (such as
 ``gsw_sigma0``, the density anomaly, where OG1 ``POTDENS0`` is full potential density).
 

@@ -1208,9 +1208,9 @@ INTEGER_VARIABLES: dict[str, type] = {
 #: float32 holds every integer exactly up to 2**24; above it, its spacing exceeds 1 unit.
 FLOAT32_EXACT_LIMIT = 2.0**24
 
-#: A ``lat``/``lon`` name part (``log_gps_lat``, ``GPS_lon``): positions where float32
-#: (about 1 m at these magnitudes) is too coarse.
-_GPS_POSITION_PART = re.compile(r"(^|_)(lat|lon)(_|$)")
+#: A position name part (``LATITUDE``, ``LONGITUDE_GPS``, ``log_gps_lat``, ``GPS_lon``):
+#: positions where float32 (about 1 m at these magnitudes) is too coarse.
+_POSITION_PART = re.compile(r"(^|_)(lat|lon|latitude|longitude)(_|$)")
 
 
 def find_best_dtype(var_name: str, da: xr.DataArray) -> type:
@@ -1230,20 +1230,21 @@ def find_best_dtype(var_name: str, da: xr.DataArray) -> type:
 
     Notes
     -----
-    - Latitude/longitude variables use double precision
+    - Position variables (a name with a ``lat``, ``lon``, ``latitude`` or ``longitude``
+      part) use double precision
     - QC variables (name ending in ``qc``, case-insensitive) use int8
     - Time variables keep original dtype
     - Named integer variables (``INTEGER_VARIABLES``) use their fixed integer type
     - Already-integer variables are downsized to the smallest type that holds their minimum
       and maximum, with the type's largest value left free for the fill
-    - Float64 variables are converted to float32, except GPS positions (a name with a
-      ``lat``/``lon`` part) and values of magnitude :data:`FLOAT32_EXACT_LIMIT` or more
+    - Float64 variables are converted to float32, except values of magnitude
+      :data:`FLOAT32_EXACT_LIMIT` or more
       (epoch seconds and the like), where float32 would lose more than one unit
 
     """
     input_dtype = da.dtype.type
     name = var_name.lower()
-    if "latitude" in name or "longitude" in name:
+    if _POSITION_PART.search(name):
         return np.double
     if var_name[-2:].lower() == "qc":
         return np.int8
@@ -1261,8 +1262,6 @@ def find_best_dtype(var_name: str, da: xr.DataArray) -> type:
                 return candidate
         return input_dtype
     if input_dtype == np.float64:
-        if _GPS_POSITION_PART.search(name):
-            return input_dtype
         if da.size and np.nanmax(np.abs(da.values), initial=0.0) >= FLOAT32_EXACT_LIMIT:
             return input_dtype
         return np.float32
@@ -1430,6 +1429,7 @@ def merge_datasets_along_time(
     actually_merged_dims = set()
     all_dims = {dim for key in split_ds for dim in key}
     duplicate_time_descriptions = []
+    exact_duplicates_dropped = 0
 
     all_time_names = {name for names in time_variables.values() for name in names}
     # Basestation time variables actually folded into the shared axis, for the ledger: the
@@ -1439,10 +1439,10 @@ def merge_datasets_along_time(
     # Collect shared time sources before modifying datasets.
     time_sources: dict[str, list[xr.DataArray]] = {}
 
-    for dataset in split_ds.values():
+    for ds_split in split_ds.values():
         for name in all_time_names:
-            if name in dataset.variables:
-                time_sources.setdefault(name, []).append(dataset[name])
+            if name in ds_split.variables:
+                time_sources.setdefault(name, []).append(ds_split[name])
 
     def is_usable_time(source: xr.DataArray, size: int) -> bool:
         """Check that a time source matches the target dimension."""
@@ -1556,6 +1556,7 @@ def merge_datasets_along_time(
                     time_var,
                     int(exact.sum()),
                 )
+                exact_duplicates_dropped += int(exact.sum())
                 ds = ds.isel(time=~exact)
 
         # Keep the first occurrence; shift subsequent ones by 0.5 s each.
@@ -1585,15 +1586,15 @@ def merge_datasets_along_time(
                 "have been assigned to the following new timestamps:",
             ]
 
-            for timestamp in original_times[duplicate_mask].drop_duplicates():
-                positions = original_times.index[original_times.eq(timestamp)].tolist()
+            for time in original_times[duplicate_mask].drop_duplicates():
+                positions = original_times.index[original_times.eq(time)].tolist()
 
                 new_timestamps = [
                     adjusted_times.iloc[position].isoformat() for position in positions
                 ]
 
                 description.append(
-                    f"  {timestamp.isoformat()} occurred "
+                    f"  {time.isoformat()} occurred "
                     f"{len(positions)} times.\n"
                     "    Assigned timestamps:\n"
                     + "\n".join(f"      {value}" for value in new_timestamps)
@@ -1639,7 +1640,10 @@ def merge_datasets_along_time(
     merged_ds["time"].attrs["duplicate_timestamp_adjustment_rule"] = (
         "First occurrence unchanged; a later occurrence that differs in any value is shifted "
         "forward by 0.5 seconds; a later occurrence identical in every value (an exact "
-        "duplicate) is dropped. This attribute is per dive file."
+        "duplicate) is dropped."
+    )
+    merged_ds["time"].attrs["exact_duplicate_records_dropped"] = (
+        exact_duplicates_dropped
     )
     # Stamp the axis with the basestation time variables it consumed; the attr survives the
     # rename to TIME (standardise copies source attrs forward) and is read into the

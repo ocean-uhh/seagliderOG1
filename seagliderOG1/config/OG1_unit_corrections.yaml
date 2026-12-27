@@ -11,10 +11,10 @@
 # applied. The label as written is kept on the variable as `original_units` and
 # noted in `comment`; one warning is logged per corrected variable.
 #
-# This is only the label half. After the rename and conversion, a value still
-# outside the OG1 variable's valid_min/valid_max is handled by the range pass in
-# _convert.py, driven by those ranges (the sigma density-vs-anomaly offset, or a
-# UnitsError when nothing brings it into range).
+# This is only the label half. After the rename and conversion, a sigma variable
+# that holds full density has 1000 kg m-3 subtracted (_convert._sigma_from_full_density,
+# recorded in its comment and conversion_units); a conversion factor that moves a
+# value out of the OG1 valid range raises UnitsError.
 #
 # Evidence (bundled samples, 2026-10-22): the density family is written `g/m^3`
 # while holding kg m-3-magnitude values on basestation 2.8 (sg005) and 3.0.6
@@ -44,6 +44,13 @@ glide_angle: {from: "cm/s", to: "degrees"}
 # every sampler file (median ~20, range about [-82, 35]). Corrected so the canonical-units
 # step relabels it to degrees instead of converting degrees as if they were cm/s.
 glide_angle_gsm: {from: "cm/s", to: "degrees"}
+# The wlbb2f puck's internal temperature (eng_wlbb2f_VFtemp) is labelled degrees_Celsius on
+# basestation 2.8 (sg005) but holds raw counts (568-587); no calibration to degrees Celsius is
+# in the file, so it is written under its basestation name as counts (Eleanor, 2026-12-25).
+eng_wlbb2f_VFtemp: {from: "degrees_Celsius", to: "counts"}
+# sg_cal_volmax (VOLMAX) is labelled m^3 on basestation 2.8 and 3.0.6 but holds cm3
+# (sg271 71497, sg005 51459: a glider displaces about 0.05-0.07 m3).
+sg_cal_volmax: {from: "m^3", to: "cm3"}
 
 # --- Unlabelled source, OG1 label adopted -------------------------------------
 # from: null declares an unlabelled source (the basestation file carries no units; the values are
@@ -51,3 +58,5 @@ glide_angle_gsm: {from: "cm/s", to: "degrees"}
 # target has units; a unitless QC flag or scalar needs no row.
 codaTODO_O2_sat: {from: null, to: "percent"}  # sg271 oxygen saturation, values 0-100
 eng_vbdCC: {from: null, to: "cm3"}  # basestation variable-buoyancy volume
+eng_pitchCtl: {from: null, to: "cm"}  # pitch-mass position (Eleanor, 2026-12-25)
+eng_rollCtl: {from: null, to: "counts"}  # unit not confirmed: roll turns the battery, so it may be degrees

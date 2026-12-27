@@ -61,11 +61,15 @@ def test_step_counts_match_the_index(sg271):
 
 
 def test_losses_on_sg271(sg271):
-    """sg271 loses its trajectory variable, numbers to JSON text and unit spellings; what the
-    conversion does not count says so (None)."""
+    """sg271 loses its trajectory variable and the identical copy of the Legato pressure,
+    numbers to JSON text and unit spellings; what the conversion does not count says so
+    (None)."""
     _path, _ds, record, rows, _steps = sg271
     found = {loss["loss"]: loss for loss in processing.losses(record, rows)}
-    assert found["Variables not written"]["examples"] == ["trajectory"]
+    assert found["Variables not written"]["examples"] == [
+        "legato_pressure",
+        "trajectory",
+    ]
     assert found["Per-dive numbers stored as JSON text"]["count"] > 0
     assert "log_C_VBD" in found["Per-dive numbers stored as JSON text"]["examples"]
     assert found["Unit spelling replaced (factor 1)"]["count"] > 0
@@ -99,3 +103,13 @@ def test_pages_written_and_linked(sg271):
     conversion = writers.conversion_path(path, ".html").read_text(encoding="utf-8")
     assert f'href="{page.name}#step-1"' in conversion
     assert '<section id="flight">' in conversion
+
+
+def test_gps_step_says_depth_stays_missing(sg271):
+    """The GPS step describes what the file holds: DEPTH is not filled at a fix."""
+    _path, ds, _record_, _rows, steps = sg271
+    gps = {s["step"]: s for s in steps}["GPS fixes"]
+    assert "DEPTH stays missing" in gps["rule"]
+    assert "DEPTH 0" not in gps["rule"]
+    fixes = ~ds["LATITUDE_GPS"].isnull()
+    assert ds["DEPTH"].where(fixes, drop=True).isnull().all()
