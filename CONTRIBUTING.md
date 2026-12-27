@@ -99,7 +99,8 @@ python -c "from importlib.metadata import version; print(version('seagliderOG1')
 ## Tests
 
 ```bash
-pytest            # all tests
+pytest            # all tests, in parallel (pytest-xdist, one worker per CPU)
+pytest -n 0       # all tests, one process
 pytest -v         # verbose
 pytest tests/interfaces/test_cli.py
 ```

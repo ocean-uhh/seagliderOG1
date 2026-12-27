@@ -44,7 +44,7 @@ urls.repository = "https://github.com/ocean-uhh/seagliderOG1"
 urls."Bug Tracker" = "https://github.com/ocean-uhh/seagliderOG1/issues"
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pytest-cov>=5"]
+test = ["pytest>=8", "pytest-cov>=5", "pytest-xdist>=3"]
 docs = [
   "sphinx>=7.2",
   "sphinx-rtd-theme>=2.0",
@@ -121,6 +121,11 @@ convention = "numpy"
 # Vendored byte-identical across the family packages; never edited here, so not held
 # to this repo's docstring/annotation rules. check.py verifies the bytes.
 "seagliderOG1/reports/_vendored/*" = ["RUF100", "D", "ANN"]
+
+[tool.pytest.ini_options]
+# Each test file runs on one worker, so a module fixture (a report page built once) is not
+# rebuilt on every worker. One process: pytest -n 0.
+addopts = "-n auto --dist loadfile"
 
 [tool.coverage.run]
 # The vendored report layer is ctdcast's code, tested there and verified byte-identical
