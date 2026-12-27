@@ -11,6 +11,7 @@ import warnings
 
 import numpy as np
 import pytest
+import xarray as xr
 
 from seagliderOG1 import UnitsError, _convert, readers, vocabularies
 
@@ -273,3 +274,25 @@ def test_correction_is_logged_once(monkeypatch, caplog):
         _convert_dive1(str(readers.SAMPLE_DIR))
     messages = [record.getMessage() for record in caplog.records]
     assert any("set to 'kg m-3' by a correction" in message for message in messages)
+
+
+def test_scalar_label_correction_skips_a_different_label():
+    """A scalar whose label is not the correction's ``from`` keeps its units."""
+    variable = xr.DataArray(
+        1.0, attrs={"original_name": "sg_cal_volmax", "units": "cm3"}
+    )
+    _convert._correct_scalar_label(
+        variable, {"sg_cal_volmax": {"from": "m^3", "to": "cm3"}}
+    )
+    assert variable.attrs["units"] == "cm3"
+    assert "original_units" not in variable.attrs
+
+
+def test_scalar_label_correction_labels_an_unlabelled_scalar():
+    """A ``from: null`` correction labels a scalar that has no units, as on a dive variable."""
+    variable = xr.DataArray(1.0, attrs={"original_name": "sg_cal_example"})
+    _convert._correct_scalar_label(
+        variable, {"sg_cal_example": {"from": None, "to": "cm3"}}
+    )
+    assert variable.attrs["units"] == "cm3"
+    assert variable.attrs["original_units"] == ""

@@ -6,6 +6,7 @@ Data: the sg005 demo and data/demo_single_test.nc.
 
 import json
 import pathlib
+import warnings
 
 import netCDF4
 import numpy as np
@@ -343,7 +344,25 @@ def test_identical_legato_pressure_written_once(converted_missions: dict) -> Non
         assert dropped["legato_pressure"] == {
             "same_as": "ctd_pressure",
             "dives": [1, 2, 3],
+            "differs_on": [],
         }
+
+
+def test_copy_that_differs_on_one_dive_is_named(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """When the Legato pressure differs from ctd_pressure on one dive, that dive is named
+    and a warning says the copy is kept there."""
+    dsets = readers.read_mission(str(readers.SAMPLE_DIR), 1, 3)
+    changed = dsets[1].load()
+    changed["legato_pressure"] = changed["legato_pressure"] + 0.5
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        ds_og1 = _convert.convert(dsets)
+    dropped = json.loads(ds_og1.attrs["conversion_identical_copies_dropped"])
+    assert dropped["legato_pressure"]["dives"] == [1, 3]
+    assert dropped["legato_pressure"]["differs_on"] == [2]
+    assert any("not on dives [2]" in record.getMessage() for record in caplog.records)
 
 
 def test_currents_and_displacements_point_to_one_qc(converted_missions: dict) -> None:
