@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>seagliderOG1.tools &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
+  <title>seagliderOG1.tools &mdash; seagliderOG1 0.3.1.post1.dev4 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=20758594" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=68e1b3b0"></script>
+      <script src="../../_static/documentation_options.js?v=a368237d"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -236,8 +236,8 @@
 <span class="sd">    As the OG1 format defines them: a profile is a run of descent (2) or ascent (1) rows,</span>
 <span class="sd">    numbered from 1 in time order, with ``PROFILE_NUMBER`` -9999 (its ``_FillValue``) on</span>
 <span class="sd">    every other row; ``PROFILE_DIRECTION`` is 1 descending, -1 ascending, 0 otherwise</span>
-<span class="sd">    (``_FillValue`` 0); ``SEGMENT_NUMBER`` starts at 1 and increments each time the glider</span>
-<span class="sd">    enters surfacing (3).</span>
+<span class="sd">    (``_FillValue`` -127); ``SEGMENT_NUMBER`` starts at 1 and increments each time the</span>
+<span class="sd">    glider enters surfacing (3).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -413,17 +413,18 @@
             <span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">qc_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"flag_values"</span><span class="p">),</span> <span class="nb">str</span><span class="p">):</span>
             <span class="n">qc_attrs</span><span class="p">[</span><span class="s2">"flag_values"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-                <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">qc_attrs</span><span class="p">[</span><span class="s2">"flag_values"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()],</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"int8"</span>
+                <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">vv</span><span class="p">)</span> <span class="k">for</span> <span class="n">vv</span> <span class="ow">in</span> <span class="n">qc_attrs</span><span class="p">[</span><span class="s2">"flag_values"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()],</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"int8"</span>
             <span class="p">)</span>
         <span class="c1"># The parent variable may be absent: an orphan QC, or a numbered name like</span>
         <span class="c1"># 'TEMP_QC2' whose 'TEMP_' parent does not exist (qc_name[:-3] strips only the</span>
         <span class="c1"># '_QC' suffix). Guard before dereferencing dsa[var_name].</span>
         <span class="n">parent_present</span> <span class="o">=</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="n">dsa</span><span class="o">.</span><span class="n">variables</span>
         <span class="c1"># Add a long_name attribute to the QC variable</span>
-        <span class="n">parent_long_name</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">dsa</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"long_name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">if</span> <span class="n">parent_present</span> <span class="k">else</span> <span class="s2">""</span>
-        <span class="p">)</span>
-        <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parent_long_name</span><span class="si">}</span><span class="s2"> quality flag"</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">parent_present</span><span class="p">:</span>
+            <span class="n">parent_long_name</span> <span class="o">=</span> <span class="n">dsa</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"long_name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parent_long_name</span><span class="si">}</span><span class="s2"> quality flag"</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"long_name"</span><span class="p">,</span> <span class="s2">"quality flag"</span><span class="p">)</span>
         <span class="n">dsa</span><span class="p">[</span><span class="n">qc_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"standard_name"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"status_flag"</span>
         <span class="c1"># Mention the QC variable in the parent's attributes, when the parent exists.</span>
         <span class="k">if</span> <span class="n">parent_present</span><span class="p">:</span>

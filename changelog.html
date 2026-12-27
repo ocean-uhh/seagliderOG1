@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Changelog &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
+  <title>Changelog &mdash; seagliderOG1 0.3.1.post1.dev4 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=68e1b3b0"></script>
+      <script src="_static/documentation_options.js?v=a368237d"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -153,18 +153,26 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 <section id="breaking-changes">
 <h3>Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> is missing, not 0, at GPS fixes, where no pressure was measured (#TBD).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">PROFILE_DIRECTION</span></code> <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> is -127, not 0, so 0 (neither descending nor ascending) reads back as a value (#TBD).</p></li>
-<li><p>The basestation’s <code class="docutils literal notranslate"><span class="pre">density</span></code> is written as <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code>; TEOS-10 <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code> only when the basestation wrote none (#TBD).</p></li>
-<li><p>QC <code class="docutils literal notranslate"><span class="pre">flag_meanings</span></code> lose the <code class="docutils literal notranslate"><span class="pre">QC_</span></code> prefix and <code class="docutils literal notranslate"><span class="pre">flag_values</span></code> are int8, not a string (#TBD).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> is missing, not 0, at GPS fixes, where no pressure was measured (#160).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PROFILE_DIRECTION</span></code> <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> is -127, not 0, so 0 (neither descending nor ascending) reads back as a value (#160).</p></li>
+<li><p>The basestation’s <code class="docutils literal notranslate"><span class="pre">density</span></code> is written as <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code>; TEOS-10 <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code> only when the basestation wrote none (#160).</p></li>
+<li><p>QC <code class="docutils literal notranslate"><span class="pre">flag_meanings</span></code> lose the <code class="docutils literal notranslate"><span class="pre">QC_</span></code> prefix and <code class="docutils literal notranslate"><span class="pre">flag_values</span></code> are int8, not a string (#160).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SIGTHETA</span></code> that the basestation wrote as full density has 1000 kg m-3 subtracted, recorded in its <code class="docutils literal notranslate"><span class="pre">comment</span></code> and <code class="docutils literal notranslate"><span class="pre">conversion_units</span></code> (#161).</p></li>
+<li><p>The depth-averaged current QC is <code class="docutils literal notranslate"><span class="pre">DAVG_CURR_QC</span></code>, not <code class="docutils literal notranslate"><span class="pre">DAVG_CURR_EAST_QC</span></code>; the currents and displacements name it in <code class="docutils literal notranslate"><span class="pre">ancillary_variables</span></code> (#161).</p></li>
+<li><p>sg271’s <code class="docutils literal notranslate"><span class="pre">legato_pressure</span></code> (identical to <code class="docutils literal notranslate"><span class="pre">ctd_pressure</span></code>) is no longer written as <code class="docutils literal notranslate"><span class="pre">PRES_2</span></code>; <code class="docutils literal notranslate"><span class="pre">conversion_identical_copies_dropped</span></code> names it (#161).</p></li>
+<li><p>The wlbb2f puck temperature is written as <code class="docutils literal notranslate"><span class="pre">eng_wlbb2f_VFtemp</span></code> in counts, not <code class="docutils literal notranslate"><span class="pre">BBP_VFTEMP</span></code> in degree_Celsius (#161).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PITCH_CTL</span></code> is in cm, not counts; <code class="docutils literal notranslate"><span class="pre">VOLMAX</span></code> is labelled cm3, not m^3 (#161).</p></li>
 </ul>
 </section>
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Time units are written <code class="docutils literal notranslate"><span class="pre">seconds</span> <span class="pre">since</span> <span class="pre">1970-01-01T00:00:00Z</span></code>, and <code class="docutils literal notranslate"><span class="pre">TIME</span></code> has no <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> (#TBD).</p></li>
-<li><p>Integers are narrowed only when the type holds their minimum as well as their maximum; GPS positions and values of 2**24 or more stay float64 (#TBD).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">DENSITY</span></code> comment says in-situ density, not “raw, uncorrected salinity” (#TBD).</p></li>
+<li><p>Time units are written <code class="docutils literal notranslate"><span class="pre">seconds</span> <span class="pre">since</span> <span class="pre">1970-01-01T00:00:00Z</span></code>, and <code class="docutils literal notranslate"><span class="pre">TIME</span></code> has no <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> (#160).</p></li>
+<li><p>Integers are narrowed only when the type holds their minimum as well as their maximum; GPS positions and values of 2**24 or more stay float64 (#160).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DENSITY</span></code> comment says in-situ density, not “raw, uncorrected salinity” (#160).</p></li>
+<li><p>A dive the converter rejects is named in <code class="docutils literal notranslate"><span class="pre">conversion_rejected_dives</span></code>, and its scalars, sensors and globals are not used (#161).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">conversion_units</span></code> and the <code class="docutils literal notranslate"><span class="pre">TIME</span></code> records of shifted and dropped timestamps cover every dive, not only the first (#161).</p></li>
+<li><p>The Processing page no longer says <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> is 0 m at GPS fixes (#161).</p></li>
 </ul>
 </section>
 </section>

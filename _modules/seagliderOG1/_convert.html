@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>seagliderOG1._convert &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
+  <title>seagliderOG1._convert &mdash; seagliderOG1 0.3.1.post1.dev4 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=20758594" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=68e1b3b0"></script>
+      <script src="../../_static/documentation_options.js?v=a368237d"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -217,12 +217,13 @@
     <span class="k">if</span> <span class="n">vmin</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">vmax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="n">med</span> <span class="o">=</span> <span class="n">_variable_median</span><span class="p">(</span><span class="n">dsa</span><span class="p">[</span><span class="n">output_name</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">_holds_full_density</span><span class="p">(</span><span class="n">og1_attributes</span><span class="p">,</span> <span class="n">med</span><span class="p">):</span>
+        <span class="k">return</span>  <span class="c1"># corrected next, by _sigma_from_full_density</span>
     <span class="k">if</span> <span class="n">med</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">vmin</span> <span class="o">&lt;=</span> <span class="n">med</span> <span class="o">&lt;=</span> <span class="n">vmax</span><span class="p">:</span>
         <span class="n">_warn_once</span><span class="p">(</span>
             <span class="n">_UNIT_RANGE</span><span class="p">,</span>
             <span class="n">output_name</span><span class="p">,</span>
-            <span class="s2">"</span><span class="si">%s</span><span class="s2"> median </span><span class="si">%.4g</span><span class="s2"> is outside the valid range [</span><span class="si">%s</span><span class="s2">, </span><span class="si">%s</span><span class="s2">]; left as-is "</span>
-            <span class="s2">"(flagged on the conversion page)"</span><span class="p">,</span>
+            <span class="s2">"</span><span class="si">%s</span><span class="s2"> median </span><span class="si">%.4g</span><span class="s2"> is outside the valid range [</span><span class="si">%s</span><span class="s2">, </span><span class="si">%s</span><span class="s2">]; left as-is"</span><span class="p">,</span>
             <span class="n">output_name</span><span class="p">,</span>
             <span class="n">med</span><span class="p">,</span>
             <span class="n">vmin</span><span class="p">,</span>
@@ -263,7 +264,7 @@
         <span class="n">_UNIT_RANGE</span><span class="p">,</span>
         <span class="n">output_name</span><span class="p">,</span>
         <span class="s2">"</span><span class="si">%s</span><span class="s2"> median </span><span class="si">%.4g</span><span class="s2"> is outside the valid range [</span><span class="si">%s</span><span class="s2">, </span><span class="si">%s</span><span class="s2">] after a units conversion; "</span>
-        <span class="s2">"left as-is (flagged on the conversion page)"</span><span class="p">,</span>
+        <span class="s2">"left as-is"</span><span class="p">,</span>
         <span class="n">output_name</span><span class="p">,</span>
         <span class="n">med</span><span class="p">,</span>
         <span class="n">vmin</span><span class="p">,</span>
@@ -469,6 +470,205 @@
     <span class="p">)</span>
     <span class="n">_refuse_if_factor_off_range</span><span class="p">(</span>
         <span class="n">output_name</span><span class="p">,</span> <span class="n">dsa</span><span class="p">,</span> <span class="n">og1_attributes</span><span class="p">,</span> <span class="n">source_units</span><span class="p">,</span> <span class="n">target_unit</span><span class="p">,</span> <span class="n">factor</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_mission_records</span><span class="p">(</span>
+    <span class="n">processed</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">],</span> <span class="n">inputs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Join the per-dive records that the concat would keep for the first dive only.</span>
+
+<span class="sd">    Each converted dive carries its own ``conversion_units`` ledger and its own ``TIME``</span>
+<span class="sd">    records of shifted and dropped timestamps; ``xarray.concat`` keeps the first dive's.</span>
+<span class="sd">    This joins them over every dive.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    processed : sequence of xarray.Dataset</span>
+<span class="sd">        The converted dives, in the order of ``inputs``.</span>
+<span class="sd">    inputs : sequence of xarray.Dataset</span>
+<span class="sd">        The basestation dives they came from (for ``dive_number``).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        ``conversion_units`` (the ledger over every dive; a variable converted in any dive</span>
+<span class="sd">        is listed) and ``TIME`` (attributes for the joined ``TIME``:</span>
+<span class="sd">        ``duplicate_timestamp_adjustments`` with one block per dive that had any, and</span>
+<span class="sd">        ``exact_duplicate_records_dropped`` as JSON ``{dive: count}`` for dives with drops).</span>
+
+<span class="sd">    """</span>
+    <span class="n">units</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">adjustments</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">dropped</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">ds</span><span class="p">,</span> <span class="n">source</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processed</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">dive</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"dive_number"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"conversion_units"</span><span class="p">,</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">))</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">units</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">entry</span><span class="p">)</span>
+        <span class="n">time_attrs</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"TIME"</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">time_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"duplicate_timestamp_adjustments"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">text</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"No duplicate"</span><span class="p">):</span>
+            <span class="n">adjustments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Dive </span><span class="si">{</span><span class="n">dive</span><span class="si">}</span><span class="s2">:</span><span class="se">\n</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">time_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exact_duplicate_records_dropped"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">count</span><span class="p">:</span>
+            <span class="n">dropped</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">dive</span><span class="p">)]</span> <span class="o">=</span> <span class="n">count</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"conversion_units"</span><span class="p">:</span> <span class="n">units</span><span class="p">,</span>
+        <span class="s2">"TIME"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"duplicate_timestamp_adjustments"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">adjustments</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">adjustments</span>
+            <span class="k">else</span> <span class="s2">"No duplicate time values were found."</span><span class="p">,</span>
+            <span class="s2">"exact_duplicate_records_dropped"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">dropped</span><span class="p">),</span>
+        <span class="p">},</span>
+    <span class="p">}</span>
+
+
+<span class="c1">#: Basestation variables dropped when they equal another in the same dive, and the one kept</span>
+<span class="c1">#: (sg271 writes the Legato pressure twice; Eleanor, 2026-11-13: keep one, record it).</span>
+<span class="n">_IDENTICAL_COPIES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"legato_pressure"</span><span class="p">:</span> <span class="s2">"ctd_pressure"</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_identical_copy</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">copy</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kept</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return True when ``copy`` and ``kept`` are both in ``ds`` and hold the same values.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds : xarray.Dataset</span>
+<span class="sd">        One basestation dive.</span>
+<span class="sd">    copy : str</span>
+<span class="sd">        The variable that would be dropped.</span>
+<span class="sd">    kept : str</span>
+<span class="sd">        The variable that is kept.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">        True when both exist with the same shape and equal values (NaN equal to NaN). The</span>
+<span class="sd">        dimension names may differ (sg271: ``legato_data_point`` and ``ctd_data_point``).</span>
+
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">copy</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span> <span class="ow">or</span> <span class="n">kept</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="n">copy</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="n">kept</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">b</span><span class="o">.</span><span class="n">shape</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">equal_nan</span><span class="o">=</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_correct_scalar_label</span><span class="p">(</span>
+    <span class="n">variable</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span> <span class="n">corrections</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Apply a units label correction to a scalar added after the concat.</span>
+
+<span class="sd">    The per-dive step corrects the variables it reaches; the scalars (``sg_cal_*``,</span>
+<span class="sd">    ``log_*``) are added after the concat, so their corrections are applied here, with the</span>
+<span class="sd">    same ``original_units`` and ``comment``. A variable already corrected (it carries</span>
+<span class="sd">    ``original_units``) is left alone.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    variable : xarray.DataArray</span>
+<span class="sd">        A variable of the joined dataset; its attributes are changed in place.</span>
+<span class="sd">    corrections : Mapping</span>
+<span class="sd">        Effective label corrections, keyed by basestation name to ``{from, to}``.</span>
+
+<span class="sd">    """</span>
+    <span class="n">attrs</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">attrs</span>
+    <span class="n">correction</span> <span class="o">=</span> <span class="n">corrections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"original_name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="n">variable</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">correction</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"original_units"</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">want</span> <span class="o">=</span> <span class="n">correction</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"from"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">want</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">want</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">attrs</span><span class="p">[</span><span class="s2">"original_units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">want</span>
+    <span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">correction</span><span class="p">[</span><span class="s2">"to"</span><span class="p">]</span>
+    <span class="n">attrs</span><span class="p">[</span><span class="s2">"comment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_append_comment</span><span class="p">(</span>
+        <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"comment"</span><span class="p">),</span>
+        <span class="sa">f</span><span class="s2">"units label </span><span class="si">{</span><span class="n">want</span><span class="si">!r}</span><span class="s2"> in the basestation file corrected to </span><span class="si">{</span><span class="n">correction</span><span class="p">[</span><span class="s1">'to'</span><span class="p">]</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="c1">#: QC variables that cover several variables, and the variables each covers.</span>
+<span class="n">_SHARED_QC</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"DAVG_CURR_QC"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"DAVG_CURR_EAST"</span><span class="p">,</span>
+        <span class="s2">"DAVG_CURR_NORTH"</span><span class="p">,</span>
+        <span class="s2">"EAST_DISPLACEMENT"</span><span class="p">,</span>
+        <span class="s2">"NORTH_DISPLACEMENT"</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+
+<span class="c1">#: Median above which a sigma variable holds full density, not the anomaly (kg m-3).</span>
+<span class="n">SIGMA_FULL_DENSITY_MEDIAN</span> <span class="o">=</span> <span class="mf">900.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_holds_full_density</span><span class="p">(</span><span class="n">og1_attributes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">median</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return True for a sigma variable whose median is that of full density.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    og1_attributes : dict</span>
+<span class="sd">        The OG1 vocabulary attributes; a sigma variable's ``standard_name`` starts</span>
+<span class="sd">        ``sea_water_sigma``.</span>
+<span class="sd">    median : float or None</span>
+<span class="sd">        The variable's median, or None when it has no finite values.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">        True when the median is above :data:`SIGMA_FULL_DENSITY_MEDIAN`.</span>
+
+<span class="sd">    """</span>
+    <span class="n">sigma</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">og1_attributes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"standard_name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"sea_water_sigma"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sigma</span> <span class="ow">and</span> <span class="n">median</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">median</span> <span class="o">&gt;</span> <span class="n">SIGMA_FULL_DENSITY_MEDIAN</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sigma_from_full_density</span><span class="p">(</span>
+    <span class="n">dsa</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">output_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">attributes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+    <span class="n">og1_attributes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+    <span class="n">ledger</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Subtract 1000 kg m-3 from a sigma variable that holds full density, and record it.</span>
+
+<span class="sd">    Basestation 2.8 writes ``sigma_theta`` as full density (median about 1027) under the</span>
+<span class="sd">    sigma-theta ``standard_name``. A sigma variable (OG1 ``standard_name`` starting</span>
+<span class="sd">    ``sea_water_sigma``) whose median is above :data:`SIGMA_FULL_DENSITY_MEDIAN` has</span>
+<span class="sd">    1000 kg m-3 subtracted; the variable's ``comment`` and the ``conversion_units`` entry</span>
+<span class="sd">    ``[units, units, 1, -1000]`` say so.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dsa : xarray.Dataset</span>
+<span class="sd">        The output dataset (its variable's values are changed in place).</span>
+<span class="sd">    output_name : str</span>
+<span class="sd">        The OG1 variable name.</span>
+<span class="sd">    attributes : dict</span>
+<span class="sd">        The output variable's attributes being built (mutated).</span>
+<span class="sd">    og1_attributes : dict</span>
+<span class="sd">        The OG1 vocabulary attributes (``standard_name``, ``units``).</span>
+<span class="sd">    ledger : dict</span>
+<span class="sd">        The ``conversion_units`` accumulator (see :func:`_to_canonical_units`).</span>
+
+<span class="sd">    """</span>
+    <span class="n">median</span> <span class="o">=</span> <span class="n">_variable_median</span><span class="p">(</span><span class="n">dsa</span><span class="p">[</span><span class="n">output_name</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_holds_full_density</span><span class="p">(</span><span class="n">og1_attributes</span><span class="p">,</span> <span class="n">median</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="n">dsa</span><span class="p">[</span><span class="n">output_name</span><span class="p">]</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">dsa</span><span class="p">[</span><span class="n">output_name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="mf">1000.0</span>
+    <span class="n">dsa</span><span class="p">[</span><span class="n">output_name</span><span class="p">]</span><span class="o">.</span><span class="n">encoding</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="n">attributes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="s2">"kg m-3"</span><span class="p">)</span>
+    <span class="n">attributes</span><span class="p">[</span><span class="s2">"comment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_append_comment</span><span class="p">(</span>
+        <span class="n">attributes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"comment"</span><span class="p">),</span>
+        <span class="s2">"the basestation file held full density; 1000 kg m-3 subtracted"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">ledger</span><span class="p">[</span><span class="n">output_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">units</span><span class="p">,</span> <span class="n">units</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1000</span><span class="p">]</span>
+    <span class="n">_warn_once</span><span class="p">(</span>
+        <span class="n">_UNIT_CONVERTED</span><span class="p">,</span>
+        <span class="n">output_name</span><span class="p">,</span>
+        <span class="s2">"</span><span class="si">%s</span><span class="s2"> held full density (median </span><span class="si">%.6g</span><span class="s2">); 1000 kg m-3 subtracted"</span><span class="p">,</span>
+        <span class="n">output_name</span><span class="p">,</span>
+        <span class="n">median</span><span class="p">,</span>
     <span class="p">)</span>
 
 
@@ -1380,25 +1580,27 @@
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">mission</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">cfg</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">mission</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mission</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="k">else</span> <span class="n">_config</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">mission</span><span class="p">)</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">dict</span><span class="p">(</span><span class="n">mission</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mission</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="k">else</span> <span class="n">_config</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">mission</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">contributors</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">contributors</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contributors"</span><span class="p">)</span>
+            <span class="n">contributors</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contributors"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">institutions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">institutions</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"institutions"</span><span class="p">)</span>
+            <span class="n">institutions</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"institutions"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">platform</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">platform</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"platform"</span><span class="p">)</span>
+            <span class="n">platform</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"platform"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">deployment</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">deployment</span> <span class="o">=</span> <span class="n">_config</span><span class="o">.</span><span class="n">_merge_sections</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+            <span class="n">deployment</span> <span class="o">=</span> <span class="n">_config</span><span class="o">.</span><span class="n">_merge_sections</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">deployment_information</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">deployment_information</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"deployment_information"</span><span class="p">)</span>
+            <span class="n">deployment_information</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"deployment_information"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">global_attributes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">global_attributes</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"global_attributes"</span><span class="p">)</span>
+            <span class="n">global_attributes</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"global_attributes"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">sensors</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">sensors</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sensors"</span><span class="p">)</span>
+            <span class="n">sensors</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sensors"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">unit_corrections</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">unit_corrections</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit_corrections"</span><span class="p">)</span>
+            <span class="n">unit_corrections</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit_corrections"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">mode</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">mode</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">)</span>
+            <span class="n">mode</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">)</span>
     <span class="c1"># None means "not set": the mission's mode if it had one, else the realtime default.</span>
     <span class="c1"># A parameter's default is never the not-set sentinel, so an explicit mode (including</span>
     <span class="c1"># "realtime") always wins over the mission's.</span>
@@ -1438,13 +1640,21 @@
     <span class="p">}</span>
 
     <span class="n">used_inputs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">identical_dropped</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">ds1_base</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">list_of_datasets</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Processing datasets"</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"dataset"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># Presence reads every variable; loading the file once here lets both it</span>
             <span class="c1"># and the conversion work from memory instead of reading the file twice.</span>
             <span class="n">ds1_base</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>
+        <span class="n">ds_dive</span> <span class="o">=</span> <span class="n">ds1_base</span>
+        <span class="k">for</span> <span class="n">copy</span><span class="p">,</span> <span class="n">kept</span> <span class="ow">in</span> <span class="n">_IDENTICAL_COPIES</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">_is_identical_copy</span><span class="p">(</span><span class="n">ds_dive</span><span class="p">,</span> <span class="n">copy</span><span class="p">,</span> <span class="n">kept</span><span class="p">):</span>
+                <span class="n">ds_dive</span> <span class="o">=</span> <span class="n">ds_dive</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="n">copy</span><span class="p">)</span>
+                <span class="n">identical_dropped</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="nb">int</span><span class="p">(</span><span class="n">ds1_base</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"dive_number"</span><span class="p">])</span>
+                <span class="p">)</span>
         <span class="n">ds_new</span><span class="p">,</span> <span class="n">attr_warnings</span> <span class="o">=</span> <span class="n">process_dataset</span><span class="p">(</span>
-            <span class="n">ds1_base</span><span class="p">,</span>
+            <span class="n">ds_dive</span><span class="p">,</span>
             <span class="n">og1_mapping</span><span class="p">,</span>
             <span class="n">time_variables</span><span class="p">,</span>
             <span class="n">name_lookup</span><span class="o">=</span><span class="n">name_lookup</span><span class="p">,</span>
@@ -1463,6 +1673,14 @@
             <span class="s2">"No valid datasets were processed. Check the input datasets "</span>
             <span class="s2">"and the warnings from coordinate validation."</span>
         <span class="p">)</span>
+    <span class="c1"># From here on, only the dives that reach the output: a rejected dive contributes no</span>
+    <span class="c1"># scalars, sensors, globals or platform facts, and the file names it.</span>
+    <span class="n">rejected_dives</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="nb">int</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"dive_number"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">ds</span> <span class="ow">in</span> <span class="n">list_of_datasets</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">ds</span> <span class="ow">is</span> <span class="n">used</span> <span class="k">for</span> <span class="n">used</span> <span class="ow">in</span> <span class="n">used_inputs</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">list_of_datasets</span> <span class="o">=</span> <span class="n">used_inputs</span>
 
     <span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Only the dives that reach the output: a rejected dive contributed nothing.</span>
@@ -1478,8 +1696,24 @@
             <span class="n">list_of_datasets</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span>
         <span class="p">)</span>
 
+    <span class="n">mission_records</span> <span class="o">=</span> <span class="n">_mission_records</span><span class="p">(</span><span class="n">processed_datasets</span><span class="p">,</span> <span class="n">used_inputs</span><span class="p">)</span>
     <span class="n">ds_og1</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">processed_datasets</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"N_MEASUREMENTS"</span><span class="p">)</span>
     <span class="n">ds_og1</span> <span class="o">=</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">sortby</span><span class="p">(</span><span class="s2">"TIME"</span><span class="p">)</span>
+    <span class="n">ds_og1</span><span class="p">[</span><span class="s2">"TIME"</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">mission_records</span><span class="p">[</span><span class="s2">"TIME"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">mission_records</span><span class="p">[</span><span class="s2">"conversion_units"</span><span class="p">]:</span>
+        <span class="n">ds_og1</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"conversion_units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+            <span class="n">mission_records</span><span class="p">[</span><span class="s2">"conversion_units"</span><span class="p">]</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">rejected_dives</span><span class="p">:</span>
+        <span class="n">ds_og1</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"conversion_rejected_dives"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">rejected_dives</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">identical_dropped</span><span class="p">:</span>
+        <span class="n">og1_mapping</span> <span class="o">=</span> <span class="n">og1_mapping</span><span class="p">[</span><span class="o">~</span><span class="n">og1_mapping</span><span class="p">[</span><span class="s2">"original_name"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">identical_dropped</span><span class="p">)]</span>
+        <span class="n">ds_og1</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"conversion_identical_copies_dropped"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">copy</span><span class="p">:</span> <span class="p">{</span><span class="s2">"same_as"</span><span class="p">:</span> <span class="n">_IDENTICAL_COPIES</span><span class="p">[</span><span class="n">copy</span><span class="p">],</span> <span class="s2">"dives"</span><span class="p">:</span> <span class="n">dives</span><span class="p">}</span>
+                <span class="k">for</span> <span class="n">copy</span><span class="p">,</span> <span class="n">dives</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">identical_dropped</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
     <span class="c1"># Drop a GPS fix re-logged at a dive boundary (dive N's end fix == dive N+1's start fix):</span>
     <span class="c1"># the two copies only meet here, after the dives are joined. Before PHASE/profiles so they</span>
     <span class="c1"># see one data point per fix.</span>
@@ -1493,9 +1727,9 @@
     <span class="c1"># -----------------------------------------------------------------------------</span>
     <span class="n">sensor_dict</span> <span class="o">=</span> <span class="n">_pipeline</span><span class="o">.</span><span class="n">gather_sensor_info</span><span class="p">(</span><span class="n">list_of_datasets</span><span class="p">,</span> <span class="n">overrides</span><span class="o">=</span><span class="n">sensors</span><span class="p">)</span>
     <span class="c1"># delete old sensor attribute if it exists and add new one</span>
-    <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">data_vars</span><span class="p">:</span>
-        <span class="k">if</span> <span class="s2">"sensor"</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">:</span>
-            <span class="k">del</span> <span class="n">ds_og1</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"sensor"</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">data_vars</span><span class="p">:</span>
+        <span class="k">if</span> <span class="s2">"sensor"</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">:</span>
+            <span class="k">del</span> <span class="n">ds_og1</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"sensor"</span><span class="p">]</span>
     <span class="n">ds_og1</span> <span class="o">=</span> <span class="n">_pipeline</span><span class="o">.</span><span class="n">add_sensor_to_dataset</span><span class="p">(</span><span class="n">ds_og1</span><span class="p">,</span> <span class="n">sensor_dict</span><span class="p">,</span> <span class="n">og1_mapping</span><span class="p">)</span>
 
     <span class="c1"># Apply attributes</span>
@@ -1790,21 +2024,29 @@
         <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">derived_map</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">derived_map</span><span class="p">)}</span>
     <span class="p">)</span>
 
+    <span class="c1"># One basestation QC covers the depth-averaged currents and the displacements; each of</span>
+    <span class="c1"># them points to it.</span>
+    <span class="k">for</span> <span class="n">qc_name</span><span class="p">,</span> <span class="n">parents</span> <span class="ow">in</span> <span class="n">_SHARED_QC</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">qc_name</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">variables</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">parents</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">variables</span><span class="p">:</span>
+                    <span class="n">ds_og1</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"ancillary_variables"</span><span class="p">]</span> <span class="o">=</span> <span class="n">qc_name</span>
+
     <span class="c1"># Basestation variables the converter removed outright (the package drop list), distinct</span>
     <span class="c1"># from a user keep_variables drop; removed variables leave no trace in the output, so the</span>
     <span class="c1"># reconciliation can only see them if recorded here.</span>
     <span class="n">removed</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="nb">str</span><span class="p">(</span><span class="n">vv</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">ds</span> <span class="ow">in</span> <span class="n">list_of_datasets</span>
-        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span>
-        <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="n">vocabularies</span><span class="o">.</span><span class="n">VARIABLES_TO_DROP</span>
-    <span class="p">}</span>
+        <span class="k">for</span> <span class="n">vv</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span>
+        <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">vv</span><span class="p">)</span> <span class="ow">in</span> <span class="n">vocabularies</span><span class="o">.</span><span class="n">VARIABLES_TO_DROP</span>
+    <span class="p">}</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">identical_dropped</span><span class="p">)</span>
     <span class="n">ds_og1</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"conversion_removed_variables"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">removed</span><span class="p">))</span>
 
     <span class="c1"># Distinct basestation variable names across the input dives, so the page can check that</span>
     <span class="c1"># the per-fate counts sum to it.</span>
     <span class="n">ds_og1</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"conversion_input_variable_count"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span>
-        <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">ds</span> <span class="ow">in</span> <span class="n">list_of_datasets</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span><span class="p">}</span>
+        <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">vv</span><span class="p">)</span> <span class="k">for</span> <span class="n">ds</span> <span class="ow">in</span> <span class="n">list_of_datasets</span> <span class="k">for</span> <span class="n">vv</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span><span class="p">}</span>
     <span class="p">)</span>
 
     <span class="c1"># Canonical unit spellings on the variables the per-dive step does not reach: the scalars</span>
@@ -1813,6 +2055,7 @@
     <span class="c1"># units are left alone.</span>
     <span class="n">units_ledger</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">ds_og1</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"conversion_units"</span><span class="p">,</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">))</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">ds_og1</span><span class="o">.</span><span class="n">variables</span><span class="p">):</span>
+        <span class="n">_correct_scalar_label</span><span class="p">(</span><span class="n">ds_og1</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">corrections</span><span class="p">)</span>
         <span class="n">_canonical_passthrough_units</span><span class="p">(</span><span class="n">ds_og1</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">units_ledger</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">units_ledger</span><span class="p">:</span>
         <span class="n">ds_og1</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"conversion_units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">units_ledger</span><span class="p">)</span>
@@ -1828,8 +2071,8 @@
 
     <span class="c1"># Re-fix QC flags the concat re-promoted to float, then optimise dtypes once on the</span>
     <span class="c1"># fully-assembled dataset (coordinates and post-concat variables included).</span>
-    <span class="k">for</span> <span class="n">qc_name</span> <span class="ow">in</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">variables</span> <span class="k">if</span> <span class="n">v</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"qc"</span><span class="p">]:</span>
-        <span class="k">if</span> <span class="n">qc_name</span><span class="p">[:</span><span class="o">-</span><span class="mi">3</span><span class="p">]</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">variables</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">qc_name</span> <span class="ow">in</span> <span class="p">[</span><span class="n">vv</span> <span class="k">for</span> <span class="n">vv</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">variables</span> <span class="k">if</span> <span class="n">vv</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"qc"</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">qc_name</span><span class="p">[:</span><span class="o">-</span><span class="mi">3</span><span class="p">]</span> <span class="ow">in</span> <span class="n">ds_og1</span><span class="o">.</span><span class="n">variables</span> <span class="ow">or</span> <span class="n">qc_name</span> <span class="ow">in</span> <span class="n">_SHARED_QC</span><span class="p">:</span>
             <span class="n">ds_og1</span> <span class="o">=</span> <span class="n">tools</span><span class="o">.</span><span class="n">convert_qc_flags</span><span class="p">(</span><span class="n">ds_og1</span><span class="p">,</span> <span class="n">qc_name</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">_pipeline</span><span class="o">.</span><span class="n">set_best_dtype</span><span class="p">(</span><span class="n">ds_og1</span><span class="p">)</span></div>
@@ -2589,6 +2832,9 @@
             <span class="n">unit_corrections</span><span class="p">,</span>
             <span class="n">conversion_ledger</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="n">_sigma_from_full_density</span><span class="p">(</span>
+            <span class="n">dsa</span><span class="p">,</span> <span class="n">output_name</span><span class="p">,</span> <span class="n">attributes</span><span class="p">,</span> <span class="n">og1_attributes</span><span class="p">,</span> <span class="n">conversion_ledger</span>
+        <span class="p">)</span>
 
         <span class="n">dsa</span><span class="p">[</span><span class="n">output_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="n">attributes</span>
 
@@ -2784,16 +3030,16 @@
 <span class="sd">    The ``gps_info`` records are already on the shared ``TIME`` axis: the merge folds each</span>
 <span class="sd">    fix onto ``N_MEASUREMENTS`` (``gps_info`` maps to ``log_gps_time`` in the time-variable</span>
 <span class="sd">    map), carrying the raw ``log_gps_*`` fields. This writes the OG1 ``LATITUDE_GPS``,</span>
-<span class="sd">    ``LONGITUDE_GPS`` and ``TIME_GPS`` onto that same data point, and fills the fix's surface</span>
-<span class="sd">    ``LATITUDE``/``LONGITUDE`` and ``DEPTH`` (0 m, surface) where they are NaN. It does not</span>
-<span class="sd">    append a second data point per fix.</span>
+<span class="sd">    ``LONGITUDE_GPS`` and ``TIME_GPS`` onto that same data point, and fills the fix's</span>
+<span class="sd">    ``LATITUDE``/``LONGITUDE`` where they are NaN. ``DEPTH`` stays missing: no pressure was</span>
+<span class="sd">    measured at the fix. It does not append a second data point per fix.</span>
 
 <span class="sd">    Appending a copy per fix duplicated the fix ``TIME`` -- one gps_info data point carrying</span>
 <span class="sd">    ``log_gps_*`` and one appended copy carrying ``*_GPS`` at the same instant -- which left</span>
 <span class="sd">    ``TIME`` non-strictly-increasing and broke time-indexed reads (``sel(TIME=)``,</span>
 <span class="sd">    ``swap_dims``, resampling) on the non-unique index. One data point per fix removes the</span>
 <span class="sd">    duplicate while keeping every field: the engineering ``log_gps_*`` stay, and the OG1</span>
-<span class="sd">    ``*_GPS`` and the surface position/depth now sit on the same data point.</span>
+<span class="sd">    ``*_GPS`` and the surface position now sit on the same data point.</span>
 
 <span class="sd">    ``TIME_GPS`` is taken from the raw ``log_gps_time`` in ``gps_ds``, not from the merged</span>
 <span class="sd">    ``TIME``: :func:`merge_datasets_along_time` shifts a repeated timestamp by +0.5 s, so the</span>

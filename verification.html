@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How the conversion is checked &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
+  <title>How the conversion is checked &mdash; seagliderOG1 0.3.1.post1.dev4 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=68e1b3b0"></script>
+      <script src="_static/documentation_options.js?v=a368237d"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -518,9 +518,9 @@ written today and is waiting for a decision.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>eng_wlbb2f_VFtemp</p></td>
-<td><p>BBP_VFTEMP</p></td>
-<td><p>degree_Celsius</p></td>
-<td><p>SENSOR_FLUOROMETER_UNK</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
 <td><p>ok</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
@@ -584,7 +584,7 @@ written today and is waiting for a decision.</p>
 <td><p>DAVG_CURR_QC</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
-<td><p>known: fix/data-correctness — one QC for the currents and displacements, write once under its own name</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>depth_avg_curr_north</p></td>
@@ -736,9 +736,9 @@ written today and is waiting for a decision.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>eng_pitchCtl</p></td>
 <td><p>PITCH_CTL</p></td>
-<td><p>degree</p></td>
+<td><p>cm</p></td>
 <td><p>—</p></td>
-<td><p>known: fix/data-correctness — commanded pitch, units of PITCH (degree), not counts</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>density</p></td>
@@ -792,9 +792,9 @@ written today and is waiting for a decision.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>eng_rollCtl</p></td>
 <td><p>ROLL_CTL</p></td>
-<td><p>degree</p></td>
+<td><p>counts</p></td>
 <td><p>—</p></td>
-<td><p>known: fix/data-correctness — commanded roll, units of ROLL (degree), not counts</p></td>
+<td><p>pending: ROLL_CTL unit (roll turns the battery; cm or degree not confirmed)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sigma_t</p></td>
@@ -890,7 +890,7 @@ written today and is waiting for a decision.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg005</span></code></p></td>
 <td><p>sg_cal_volmax</p></td>
 <td><p>VOLMAX</p></td>
-<td><p>m^3</p></td>
+<td><p>cm3</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>
@@ -962,7 +962,7 @@ written today and is waiting for a decision.</p>
 <td><p>DAVG_CURR_QC</p></td>
 <td><p>—</p></td>
 <td><p>—</p></td>
-<td><p>known: fix/data-correctness — one QC for the currents and displacements, write once under its own name</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>depth_avg_curr_north</p></td>
@@ -1135,9 +1135,9 @@ written today and is waiting for a decision.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>legato_pressure</p></td>
 <td><p>—</p></td>
-<td><p>dbar</p></td>
 <td><p>—</p></td>
-<td><p>known: fix/data-correctness — identical to ctd_pressure; keep one (Eleanor 2026-11-13)</p></td>
+<td><p>—</p></td>
+<td><p>ok</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>pressure</p></td>
@@ -1282,7 +1282,7 @@ written today and is waiting for a decision.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sg271</span></code></p></td>
 <td><p>sg_cal_volmax</p></td>
 <td><p>VOLMAX</p></td>
-<td><p>m^3</p></td>
+<td><p>cm3</p></td>
 <td><p>—</p></td>
 <td><p>pending: flight-model names (Eleanor’s slides)</p></td>
 </tr>

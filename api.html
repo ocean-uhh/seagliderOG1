@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API reference &mdash; seagliderOG1 0.3.1.post1.dev3 documentation</title>
+  <title>API reference &mdash; seagliderOG1 0.3.1.post1.dev4 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=68e1b3b0"></script>
+      <script src="_static/documentation_options.js?v=a368237d"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -1711,8 +1711,8 @@ basestation wrote them, <code class="docutils literal notranslate"><span class="
 <p>As the OG1 format defines them: a profile is a run of descent (2) or ascent (1) rows,
 numbered from 1 in time order, with <code class="docutils literal notranslate"><span class="pre">PROFILE_NUMBER</span></code> -9999 (its <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code>) on
 every other row; <code class="docutils literal notranslate"><span class="pre">PROFILE_DIRECTION</span></code> is 1 descending, -1 ascending, 0 otherwise
-(<code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> 0); <code class="docutils literal notranslate"><span class="pre">SEGMENT_NUMBER</span></code> starts at 1 and increments each time the glider
-enters surfacing (3).</p>
+(<code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> -127); <code class="docutils literal notranslate"><span class="pre">SEGMENT_NUMBER</span></code> starts at 1 and increments each time the
+glider enters surfacing (3).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ds</strong> (<em>xarray.Dataset</em>) – A dataset on <code class="docutils literal notranslate"><span class="pre">N_MEASUREMENTS</span></code>, sorted by <code class="docutils literal notranslate"><span class="pre">TIME</span></code>, with <code class="docutils literal notranslate"><span class="pre">PHASE</span></code>.</p>

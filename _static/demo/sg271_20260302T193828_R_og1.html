@@ -341,7 +341,7 @@ svg.strip { margin-top: 4px; max-width: 100%; }
     <h1>sg271 · Drygalski Trough</h1>
     <span class="masthead-type">OG1 format</span>
   </div>
-  <p class="sub" style="margin:0 0 0.6rem; display:flex; justify-content:space-between; gap:1rem;"><span>The OG1 file: conformance and inventory</span><span>generated 2026-12-25 12:10 UTC</span></p>
+  <p class="sub" style="margin:0 0 0.6rem; display:flex; justify-content:space-between; gap:1rem;"><span>The OG1 file: conformance and inventory</span><span>generated 2026-12-27 06:34 UTC</span></p>
   
 
 <nav class="page-nav">
@@ -366,7 +366,7 @@ svg.strip { margin-top: 4px; max-width: 100%; }
 </nav>
 
 
-  <dl class="meta-grid"><div><dt>Glider</dt><dd>sg271 · WMO 8901140</dd></div><div><dt>Model</dt><dd>University of Washington Seaglider SGX glider</dd></div><div><dt>Project</dt><dd>PycnMix</dd></div><div><dt>Institution</dt><dd>University of Hamburg</dd></div><div><dt>Site</dt><dd>Drygalski Trough</dd></div><div><dt>Deployed</dt><dd>2026-03-02 19:24 UTC</dd></div><div><dt>Deployment position</dt><dd>72° 58.80′ S, 171° 24.50′ E</dd></div><div><dt>Duration</dt><dd>2 h 07 m</dd></div><div><dt>Dives</dt><dd>3 (1–3)</dd></div><div><dt>Max depth</dt><dd>108 m</dd></div><div><dt>Basestation</dt><dd>basestation v3.0.6 · seaglider 67.01</dd></div><div><dt>Mode</dt><dd>real time</dd></div><div><dt>Source</dt><dd>3 dive files</dd></div><div><dt>Processed</dt><dd>2026-12-25 12:10 UTC</dd></div><div><dt>Losses</dt><dd style="color:var(--warn);">⚠ 8 kinds</dd></div><div><dt>OG1 conformance</dt><dd style="color:var(--warn);">⚠ 1 mandatory not met</dd></div>
+  <dl class="meta-grid"><div><dt>Glider</dt><dd>sg271 · WMO 8901140</dd></div><div><dt>Model</dt><dd>University of Washington Seaglider SGX glider</dd></div><div><dt>Project</dt><dd>PycnMix</dd></div><div><dt>Institution</dt><dd>University of Hamburg</dd></div><div><dt>Site</dt><dd>Drygalski Trough</dd></div><div><dt>Deployed</dt><dd>2026-03-02 19:24 UTC</dd></div><div><dt>Deployment position</dt><dd>72° 58.80′ S, 171° 24.50′ E</dd></div><div><dt>Duration</dt><dd>2 h 07 m</dd></div><div><dt>Dives</dt><dd>3 (1–3)</dd></div><div><dt>Max depth</dt><dd>108 m</dd></div><div><dt>Basestation</dt><dd>basestation v3.0.6 · seaglider 67.01</dd></div><div><dt>Mode</dt><dd>real time</dd></div><div><dt>Source</dt><dd>3 dive files</dd></div><div><dt>Processed</dt><dd>2026-12-27 06:34 UTC</dd></div><div><dt>Losses</dt><dd style="color:var(--warn);">⚠ 8 kinds</dd></div><div><dt>OG1 conformance</dt><dd style="color:var(--warn);">⚠ 1 mandatory not met</dd></div>
   </dl>
   <a class="wordmark" href="https://github.com/ocean-uhh/seagliderOG1">seagliderOG1</a>
 </div>
@@ -401,7 +401,7 @@ svg.strip { margin-top: 4px; max-width: 100%; }
 <td class="cell-wrap">20260302T193828</td></tr>
 <tr><td>global attribute</td><td><code>date_created</code></td><td>mandatory</td>
 <td><span class="met">yes</span></td>
-<td class="cell-wrap">20261225T121005</td></tr>
+<td class="cell-wrap">20261227T063418</td></tr>
 <tr><td>global attribute</td><td><code>featureType</code></td><td>mandatory</td>
 <td><span class="met">yes</span></td>
 <td class="cell-wrap">trajectory</td></tr>
@@ -567,8 +567,9 @@ svg.strip { margin-top: 4px; max-width: 100%; }
 </tbody></table></details></td></tr>
 <tr><td><code>TIME</code></td><td>time of measurement<br><code class="muted">time</code></td>
 <td>seconds since 1970-01-01T00:00:00Z</td><td><code>float64</code></td><td class="num">2026-03-02 19:38:28 / 2026-03-02 21:45:51</td><td class="num" data-sort="9309">9,309</td><td><a href="http://vocab.nerc.ac.uk/collection/OG1/current/TIME/">TIME</a></td>
-<td><details class="attr-disclosure"><summary>8 attrs</summary>
-<table data-nosort><tbody><tr><th>standard_name</th><td>time</td></tr><tr><th>comment</th><td>Time of CTD sample in GMT epoch format</td></tr><tr><th>platform</th><td>glider</td></tr><tr><th>duplicate_timestamp_adjustments</th><td>Dimension: gc_state with time variable: gc_state_secs has duplicate time values.
+<td><details class="attr-disclosure"><summary>9 attrs</summary>
+<table data-nosort><tbody><tr><th>standard_name</th><td>time</td></tr><tr><th>comment</th><td>Time of CTD sample in GMT epoch format</td></tr><tr><th>platform</th><td>glider</td></tr><tr><th>duplicate_timestamp_adjustments</th><td>Dive 1:
+Dimension: gc_state with time variable: gc_state_secs has duplicate time values.
 The following time values occurred multiple times and have been assigned to the following new timestamps:
   2026-03-02T19:42:01 occurred 2 times.
     Assigned timestamps:
@@ -577,7 +578,51 @@ The following time values occurred multiple times and have been assigned to the 
   2026-03-02T19:48:21 occurred 2 times.
     Assigned timestamps:
       2026-03-02T19:48:21
-      2026-03-02T19:48:21.500000</td></tr><tr><th>duplicate_timestamp_adjustment_rule</th><td>First occurrence unchanged; a later occurrence that differs in any value is shifted forward by 0.5 seconds; a later occurrence identical in every value (an exact duplicate) is dropped. This attribute is per dive file.</td></tr><tr><th>long_name</th><td>time of measurement</td></tr><tr><th>observation_type</th><td>measured</td></tr><tr><th>vocabulary</th><td>http://vocab.nerc.ac.uk/collection/OG1/current/TIME/</td></tr>
+      2026-03-02T19:48:21.500000
+
+Dive 2:
+Dimension: gc_state with time variable: gc_state_secs has duplicate time values.
+The following time values occurred multiple times and have been assigned to the following new timestamps:
+  2026-03-02T20:24:57 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T20:24:57
+      2026-03-02T20:24:57.500000
+  2026-03-02T20:35:11 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T20:35:11
+      2026-03-02T20:35:11.500000
+  2026-03-02T20:45:51 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T20:45:51
+      2026-03-02T20:45:51.500000
+  2026-03-02T20:46:15 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T20:46:15
+      2026-03-02T20:46:15.500000
+
+Dive 3:
+Dimension: gc_state with time variable: gc_state_secs has duplicate time values.
+The following time values occurred multiple times and have been assigned to the following new timestamps:
+  2026-03-02T21:03:58 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T21:03:58
+      2026-03-02T21:03:58.500000
+  2026-03-02T21:18:23 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T21:18:23
+      2026-03-02T21:18:23.500000
+  2026-03-02T21:21:04 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T21:21:04
+      2026-03-02T21:21:04.500000
+  2026-03-02T21:40:25 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T21:40:25
+      2026-03-02T21:40:25.500000
+  2026-03-02T21:40:50 occurred 2 times.
+    Assigned timestamps:
+      2026-03-02T21:40:50
+      2026-03-02T21:40:50.500000</td></tr><tr><th>duplicate_timestamp_adjustment_rule</th><td>First occurrence unchanged; a later occurrence that differs in any value is shifted forward by 0.5 seconds; a later occurrence identical in every value (an exact duplicate) is dropped.</td></tr><tr><th>exact_duplicate_records_dropped</th><td>{}</td></tr><tr><th>long_name</th><td>time of measurement</td></tr><tr><th>observation_type</th><td>measured</td></tr><tr><th>vocabulary</th><td>http://vocab.nerc.ac.uk/collection/OG1/current/TIME/</td></tr>
 </tbody></table></details></td></tr>
 </tbody></table>
 </div>
@@ -623,8 +668,8 @@ The following time values occurred multiple times and have been assigned to the 
 </tbody></table></details></td></tr>
 <tr><td><code>EAST_<wbr>DISPLACEMENT</code></td><td>eastward displacement of platform, from flight model</td>
 <td>m</td><td><code>float32</code></td><td class="num">-0.217972 / 1.08502</td><td class="num" data-sort="3904">3,904</td><td></td>
-<td><details class="attr-disclosure"><summary>6 attrs</summary>
-<table data-nosort><tbody><tr><th>units</th><td>m</td></tr><tr><th>comment</th><td>Eastward displacement from hdm</td></tr><tr><th>platform</th><td>glider</td></tr><tr><th>original_dimension</th><td>ctd_data_point</td></tr><tr><th>original_name</th><td>east_displacement</td></tr><tr><th>long_name</th><td>eastward displacement of platform, from flight model</td></tr>
+<td><details class="attr-disclosure"><summary>7 attrs</summary>
+<table data-nosort><tbody><tr><th>units</th><td>m</td></tr><tr><th>comment</th><td>Eastward displacement from hdm</td></tr><tr><th>platform</th><td>glider</td></tr><tr><th>original_dimension</th><td>ctd_data_point</td></tr><tr><th>original_name</th><td>east_displacement</td></tr><tr><th>long_name</th><td>eastward displacement of platform, from flight model</td></tr><tr><th>ancillary_variables</th><td>DAVG_CURR_QC</td></tr>
 </tbody></table></details></td></tr>
 <tr><td><code>GLIDER_<wbr>HORZ_<wbr>VELO_<wbr>MODEL</code></td><td>glider_horizontal_speed_from_glider_flight_model</td>
 <td>m s-1</td><td><code>float32</code></td><td class="num">0 / 0.323536</td><td class="num" data-sort="3872">3,872</td><td></td>
@@ -653,8 +698,8 @@ The following time values occurred multiple times and have been assigned to the 
 </tbody></table></details></td></tr>
 <tr><td><code>NORTH_<wbr>DISPLACEMENT</code></td><td>northward displacement of platform, from flight model</td>
 <td>m</td><td><code>float32</code></td><td class="num">-0.210352 / 0.698836</td><td class="num" data-sort="3904">3,904</td><td></td>
-<td><details class="attr-disclosure"><summary>6 attrs</summary>
-<table data-nosort><tbody><tr><th>units</th><td>m</td></tr><tr><th>comment</th><td>Northward displacement from hdm</td></tr><tr><th>platform</th><td>glider</td></tr><tr><th>original_dimension</th><td>ctd_data_point</td></tr><tr><th>original_name</th><td>north_displacement</td></tr><tr><th>long_name</th><td>northward displacement of platform, from flight model</td></tr>
+<td><details class="attr-disclosure"><summary>7 attrs</summary>
+<table data-nosort><tbody><tr><th>units</th><td>m</td></tr><tr><th>comment</th><td>Northward displacement from hdm</td></tr><tr><th>platform</th><td>glider</td></tr><tr><th>original_dimension</th><td>ctd_data_point</td></tr><tr><th>original_name</th><td>north_displacement</td></tr><tr><th>long_name</th><td>northward displacement of platform, from flight model</td></tr><tr><th>ancillary_variables</th><td>DAVG_CURR_QC</td></tr>
 </tbody></table></details></td></tr>
 <tr><td><code>OXYSAT</code></td><td>Oxygen saturation by Optode<br><code class="muted">fractional_<wbr>saturation_<wbr>of_<wbr>oxygen_<wbr>in_<wbr>sea_<wbr>water</code></td>
 <td>percent</td><td><code>float32</code></td><td class="num">70.273 / 160.683</td><td class="num" data-sort="1956">1,956</td><td><a href="http://vocab.nerc.ac.uk/collection/OG1/current/OXYSAT/">OXYSAT</a></td>
@@ -785,7 +830,7 @@ The following time values occurred multiple times and have been assigned to the 
 <table class="nc sortable var-list">
 <thead><tr><th>Name</th><th>long_name / standard_name</th><th>Units</th><th>dtype</th><th>Min / max or value</th><th>Values</th><th>Vocabulary</th><th data-nosort>Attributes</th></tr></thead>
 <tbody>
-<tr><td><code>DAVG_<wbr>CURR_<wbr>EAST_<wbr>QC</code></td><td>quality flag<br><code class="muted">status_<wbr>flag</code></td>
+<tr><td><code>DAVG_<wbr>CURR_<wbr>QC</code></td><td>quality flag<br><code class="muted">status_<wbr>flag</code></td>
 <td>—</td><td><code>int8</code></td><td class="num">4</td><td class="num" data-sort="1">1</td><td></td>
 <td><details class="attr-disclosure"><summary>7 attrs</summary>
 <table data-nosort><tbody><tr><th>comment</th><td>Whether to trust the dive depth-average current values and displacements</td></tr><tr><th>flag_values</th><td>[0 1 2 3 4 5 6 8 9]</td></tr><tr><th>flag_meanings</th><td>NO_CHANGE GOOD PROBABLY_GOOD PROBABLY_BAD BAD CHANGED UNSAMPLED INTERPOLATED MISSING</td></tr><tr><th>original_name</th><td>depth_avg_curr_qc</td></tr><tr><th>storage_type</th><td>constant_scalar</td></tr><tr><th>long_name</th><td>quality flag</td></tr><tr><th>standard_name</th><td>status_flag</td></tr>
@@ -3090,8 +3135,8 @@ The following time values occurred multiple times and have been assigned to the 
 <tr><td class="mono">platform</td><td>mandatory</td><td><code>string</code></td><td>sub-surface gliders</td></tr>
 <tr><td class="mono">platform_vocabulary</td><td>mandatory</td><td><code>string</code></td><td>https://vocab.nerc.ac.uk/collection/L06/current/27</td></tr>
 <tr><td class="mono">project</td><td>suggested</td><td><code>string</code></td><td>PycnMix</td></tr>
-<tr><td class="mono">keywords</td><td></td><td><code>string</code></td><td>Water Temperature, Conductivity, Salinity, Density, Potential Density, Potential Temperature</td></tr>
 <tr><td class="mono">keywords_vocabulary</td><td></td><td><code>string</code></td><td>NASA/GCMD Earth Science Keywords Version 6.0.0.0</td></tr>
+<tr><td class="mono">keywords</td><td></td><td><code>string</code></td><td>Water Temperature, Conductivity, Salinity, Density, Potential Density, Potential Temperature</td></tr>
 <tr><td class="mono">naming_authority</td><td>highly desirable</td><td><code>string</code></td><td>de.uni-hamburg</td></tr>
 <tr><td class="mono">site</td><td>highly desirable</td><td><code>string</code></td><td>Drygalski Trough</td></tr>
 </tbody></table>
@@ -3163,12 +3208,12 @@ The following time values occurred multiple times and have been assigned to the 
 <tr><td class="mono">rtqc_method</td><td>mandatory</td><td><code>string</code></td><td>No QC applied</td></tr>
 <tr><td class="mono">rtqc_method_doi</td><td>highly desirable</td><td><code>string</code></td><td>n/a</td></tr>
 <tr><td class="mono">start_date</td><td>mandatory</td><td><code>string</code></td><td>20260302T193828</td></tr>
-<tr><td class="mono">date_created</td><td>mandatory</td><td><code>string</code></td><td>20261225T121005</td></tr>
+<tr><td class="mono">date_created</td><td>mandatory</td><td><code>string</code></td><td>20261227T063418</td></tr>
 <tr><td class="mono">featureType</td><td>mandatory</td><td><code>string</code></td><td>trajectory</td></tr>
 <tr><td class="mono">Conventions</td><td>mandatory</td><td><code>string</code></td><td>CF-1.10, ACDD-1.3, OG-1.0</td></tr>
-<tr><td class="mono">date_modified</td><td></td><td><code>string</code></td><td>20261225T121005</td></tr>
+<tr><td class="mono">date_modified</td><td></td><td><code>string</code></td><td>20261227T063418</td></tr>
 <tr><td class="mono">comment</td><td>suggested</td><td><code>string</code></td><td>Three-dive sample of the sg271 Drygalski Trough mission (PycnMix) released for demonstration; the full dataset is embargoed until 2028-03-18 (two years after the mission ended).</td></tr>
-<tr><td class="mono">tracking_id</td><td></td><td><code>string</code></td><td>880599b1-29e5-4b6e-8d77-9db89367200f</td></tr>
+<tr><td class="mono">tracking_id</td><td></td><td><code>string</code></td><td>8c6902ae-7de7-4ac7-a085-f6bd61dffa9c</td></tr>
 </tbody></table><div class="fig-source">source: seagliderOG1/reports/_vendored/nc_tables.py:globals_rows</div>
 <div class="warn conventions-box">
 <p><strong>Conventions</strong> claims <code>CF-1.10, ACDD-1.3, OG-1.0</code>. What the file holds against it (presence only; amber when any count is short):</p>
@@ -3186,15 +3231,15 @@ The following time values occurred multiple times and have been assigned to the 
 
 <thead><tr><th>#</th><th>History</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>2026-12-25T12:10:05+00:00 seagliderOG1 0.3.1.post1.dev3: basestation to OG1 (convert)</td></tr>
+<tr><td>1</td><td>2026-12-27T06:34:18+00:00 seagliderOG1 0.3.1.post1.dev4: basestation to OG1 (convert)</td></tr>
 </tbody></table>
-<details class="fold"><summary>Conversion records (7 global attributes, JSON)</summary>
+<details class="fold"><summary>Conversion records (8 global attributes, JSON)</summary>
 <p class="caption">What the conversion recorded in the file; the Conversion, Variables and Processing pages read these.</p>
-<table class="nc"><thead><tr><th>Attribute</th><th>Size</th></tr></thead><tbody><tr><td><code>conversion_attribute_sources</code></td><td class="num">1,099 characters</td></tr><tr><td><code>conversion_derived_variables</code></td><td class="num">836 characters</td></tr><tr><td><code>conversion_dimensions</code></td><td class="num">2,997 characters</td></tr><tr><td><code>conversion_input_variable_count</code></td><td class="num">3 characters</td></tr><tr><td><code>conversion_removed_variables</code></td><td class="num">2 characters</td></tr><tr><td><code>conversion_sensor_calibration</code></td><td class="num">813 characters</td></tr><tr><td><code>conversion_units</code></td><td class="num">480 characters</td></tr>
+<table class="nc"><thead><tr><th>Attribute</th><th>Size</th></tr></thead><tbody><tr><td><code>conversion_attribute_sources</code></td><td class="num">1,138 characters</td></tr><tr><td><code>conversion_derived_variables</code></td><td class="num">836 characters</td></tr><tr><td><code>conversion_dimensions</code></td><td class="num">2,997 characters</td></tr><tr><td><code>conversion_identical_copies_dropped</code></td><td class="num">68 characters</td></tr><tr><td><code>conversion_input_variable_count</code></td><td class="num">3 characters</td></tr><tr><td><code>conversion_removed_variables</code></td><td class="num">19 characters</td></tr><tr><td><code>conversion_sensor_calibration</code></td><td class="num">813 characters</td></tr><tr><td><code>conversion_units</code></td><td class="num">480 characters</td></tr>
 </tbody></table></details>
 </section>
 
-<footer>Generated by seagliderOG1 v0.3.1.post1.dev3 &nbsp;&middot;&nbsp; 2026-12-25T12:10:22+00:00</footer>
+<footer>Generated by seagliderOG1 v0.3.1.post1.dev4 &nbsp;&middot;&nbsp; 2026-12-27T06:34:31+00:00</footer>
 <script>
 document.querySelectorAll('table').forEach(function (table) {
   if (table.hasAttribute('data-nosort')) { return; }
