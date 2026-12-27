@@ -1429,7 +1429,7 @@ def merge_datasets_along_time(
     actually_merged_dims = set()
     all_dims = {dim for key in split_ds for dim in key}
     duplicate_time_descriptions = []
-    exact_duplicates_dropped = 0
+    n_exact_duplicates_dropped = 0
 
     all_time_names = {name for names in time_variables.values() for name in names}
     # Basestation time variables actually folded into the shared axis, for the ledger: the
@@ -1556,7 +1556,7 @@ def merge_datasets_along_time(
                     time_var,
                     int(exact.sum()),
                 )
-                exact_duplicates_dropped += int(exact.sum())
+                n_exact_duplicates_dropped += int(exact.sum())
                 ds = ds.isel(time=~exact)
 
         # Keep the first occurrence; shift subsequent ones by 0.5 s each.
@@ -1643,7 +1643,7 @@ def merge_datasets_along_time(
         "duplicate) is dropped."
     )
     merged_ds["time"].attrs["exact_duplicate_records_dropped"] = (
-        exact_duplicates_dropped
+        n_exact_duplicates_dropped
     )
     # Stamp the axis with the basestation time variables it consumed; the attr survives the
     # rename to TIME (standardise copies source attrs forward) and is read into the

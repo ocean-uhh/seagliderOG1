@@ -307,7 +307,7 @@ def platform_from_file(attrs: dict) -> dict:
 # them without units. They are counts, converted to physical units only with calibration
 # coefficients the file does not carry, so they keep their basestation names (not an OG1
 # backscatter or fluorescence name) and are labelled with RAW_COUNT_UNITS — the spelling
-# the package already writes on ROLL_CTL / PITCH_CTL.
+# the package already writes on ROLL_CTL.
 RAW_COUNT_SUFFIXES = ("redCount", "blueCount", "fluorCount", "redRef", "blueRef")
 RAW_COUNT_UNITS = "counts"
 

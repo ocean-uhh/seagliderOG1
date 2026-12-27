@@ -438,10 +438,54 @@ def _is_identical_copy(ds: xr.Dataset, copy: str, kept: str) -> bool:
     """
     if copy not in ds.variables or kept not in ds.variables:
         return False
-    a, b = ds[copy], ds[kept]
-    return a.shape == b.shape and bool(
-        np.array_equal(a.values, b.values, equal_nan=a.dtype.kind == "f")
+    copy_values, kept_values = ds[copy], ds[kept]
+    return copy_values.shape == kept_values.shape and bool(
+        np.array_equal(
+            copy_values.values,
+            kept_values.values,
+            equal_nan=copy_values.dtype.kind == "f",
+        )
     )
+
+
+def _apply_label_correction(
+    attrs: dict, correction: Mapping[str, object], raw_units: object
+) -> bool:
+    """Apply one units label correction to ``attrs`` when the label is its ``from``.
+
+    A correction with ``from: null`` applies to an unlabelled source and records an empty
+    ``original_units``; any other applies only when the label is exactly ``from`` and
+    records that label. The new label goes to ``units`` and the reason to ``comment``.
+
+    Parameters
+    ----------
+    attrs : dict
+        The output variable's attributes, changed in place.
+    correction : Mapping
+        One correction, ``{from, to}``.
+    raw_units : object
+        The units label in the basestation file (None or "" when there is none).
+
+    Returns
+    -------
+    bool
+        True when the correction was applied.
+
+    """
+    want = correction.get("from")
+    unlabelled = raw_units in (None, "")
+    if not ((want is None and unlabelled) or (want is not None and raw_units == want)):
+        return False
+    # Never write None as an attribute.
+    if unlabelled:
+        attrs["original_units"] = ""
+        note = "units from the mission config; the basestation file carried none"
+    else:
+        attrs["original_units"] = raw_units
+        note = f"units label {raw_units!r} in the basestation file corrected to {correction['to']!r}"
+    attrs["units"] = correction["to"]
+    attrs["comment"] = _append_comment(attrs.get("comment"), note)
+    return True
 
 
 def _correct_scalar_label(
@@ -450,8 +494,8 @@ def _correct_scalar_label(
     """Apply a units label correction to a scalar added after the concat.
 
     The per-dive step corrects the variables it reaches; the scalars (``sg_cal_*``,
-    ``log_*``) are added after the concat, so their corrections are applied here, with the
-    same ``original_units`` and ``comment``. A variable already corrected (it carries
+    ``log_*``) are added after the concat, so their corrections are applied here by the
+    same :func:`_apply_label_correction`. A variable already corrected (it carries
     ``original_units``) is left alone.
 
     Parameters
@@ -466,15 +510,7 @@ def _correct_scalar_label(
     correction = corrections.get(str(attrs.get("original_name", "")))
     if variable.ndim != 0 or correction is None or "original_units" in attrs:
         return
-    want = correction.get("from")
-    if want is None or attrs.get("units") != want:
-        return
-    attrs["original_units"] = want
-    attrs["units"] = correction["to"]
-    attrs["comment"] = _append_comment(
-        attrs.get("comment"),
-        f"units label {want!r} in the basestation file corrected to {correction['to']!r}",
-    )
+    _apply_label_correction(attrs, correction, attrs.get("units"))
 
 
 #: QC variables that cover several variables, and the variables each covers.
@@ -488,7 +524,7 @@ _SHARED_QC = {
 }
 
 #: Median above which a sigma variable holds full density, not the anomaly (kg m-3).
-SIGMA_FULL_DENSITY_MEDIAN = 900.0
+SIGMA_FULL_DENSITY_MEDIAN_KG_M3 = 900.0
 
 
 def _holds_full_density(og1_attributes: dict, median: float | None) -> bool:
@@ -505,11 +541,11 @@ def _holds_full_density(og1_attributes: dict, median: float | None) -> bool:
     Returns
     -------
     bool
-        True when the median is above :data:`SIGMA_FULL_DENSITY_MEDIAN`.
+        True when the median is above :data:`SIGMA_FULL_DENSITY_MEDIAN_KG_M3`.
 
     """
     sigma = str(og1_attributes.get("standard_name", "")).startswith("sea_water_sigma")
-    return sigma and median is not None and median > SIGMA_FULL_DENSITY_MEDIAN
+    return sigma and median is not None and median > SIGMA_FULL_DENSITY_MEDIAN_KG_M3
 
 
 def _sigma_from_full_density(
@@ -523,7 +559,7 @@ def _sigma_from_full_density(
 
     Basestation 2.8 writes ``sigma_theta`` as full density (median about 1027) under the
     sigma-theta ``standard_name``. A sigma variable (OG1 ``standard_name`` starting
-    ``sea_water_sigma``) whose median is above :data:`SIGMA_FULL_DENSITY_MEDIAN` has
+    ``sea_water_sigma``) whose median is above :data:`SIGMA_FULL_DENSITY_MEDIAN_KG_M3` has
     1000 kg m-3 subtracted; the variable's ``comment`` and the ``conversion_units`` entry
     ``[units, units, 1, -1000]`` say so.
 
@@ -1527,6 +1563,7 @@ def convert(
     }
 
     used_inputs = []
+    copies_differ: dict[str, list[int]] = {}
     identical_dropped: dict[str, list[int]] = {}
     for ds1_base in tqdm(list_of_datasets, desc="Processing datasets", unit="dataset"):
         if record is not None:
@@ -1535,11 +1572,14 @@ def convert(
             ds1_base.load()
         ds_dive = ds1_base
         for copy, kept in _IDENTICAL_COPIES.items():
+            if copy not in ds_dive.variables or kept not in ds_dive.variables:
+                continue
+            dive = int(ds1_base.attrs["dive_number"])
             if _is_identical_copy(ds_dive, copy, kept):
                 ds_dive = ds_dive.drop_vars(copy)
-                identical_dropped.setdefault(copy, []).append(
-                    int(ds1_base.attrs["dive_number"])
-                )
+                identical_dropped.setdefault(copy, []).append(dive)
+            else:
+                copies_differ.setdefault(copy, []).append(dive)
         ds_new, attr_warnings = process_dataset(
             ds_dive,
             og1_mapping,
@@ -1597,10 +1637,22 @@ def convert(
         og1_mapping = og1_mapping[~og1_mapping["original_name"].isin(identical_dropped)]
         ds_og1.attrs["conversion_identical_copies_dropped"] = json.dumps(
             {
-                copy: {"same_as": _IDENTICAL_COPIES[copy], "dives": dives}
+                copy: {
+                    "same_as": _IDENTICAL_COPIES[copy],
+                    "dives": dives,
+                    "differs_on": copies_differ.get(copy, []),
+                }
                 for copy, dives in sorted(identical_dropped.items())
             }
         )
+    for copy, dives in sorted(copies_differ.items()):
+        if copy in identical_dropped:
+            _log.warning(
+                "%s equals %s on some dives but not on dives %s; it is kept on those dives.",
+                copy,
+                _IDENTICAL_COPIES[copy],
+                dives,
+            )
     # Drop a GPS fix re-logged at a dive boundary (dive N's end fix == dive N+1's start fix):
     # the two copies only meet here, after the dives are joined. Before PHASE/profiles so they
     # see one data point per fix.
@@ -1917,7 +1969,13 @@ def convert(
         if qc_name in ds_og1.variables:
             for parent in parents:
                 if parent in ds_og1.variables:
-                    ds_og1[parent].attrs["ancillary_variables"] = qc_name
+                    existing = (
+                        ds_og1[parent].attrs.get("ancillary_variables", "").split()
+                    )
+                    if qc_name not in existing:
+                        ds_og1[parent].attrs["ancillary_variables"] = " ".join(
+                            [*existing, qc_name]
+                        )
 
     # Basestation variables the converter removed outright (the package drop list), distinct
     # from a user keep_variables drop; removed variables leave no trace in the output, so the
@@ -2656,25 +2714,9 @@ def apply_og1_vocabulary(
                 dsa[output_name].attrs["units"] = vocabularies.RAW_COUNT_UNITS
             correction = unit_corrections.get(original_name)
             raw_units = ds[original_name].attrs.get("units")
-            want = correction.get("from") if correction else None
-            if correction is not None and (
-                (want is None and raw_units in (None, ""))
-                or (want is not None and raw_units == want)
+            if correction is not None and _apply_label_correction(
+                dsa[output_name].attrs, correction, raw_units
             ):
-                attrs = dsa[output_name].attrs
-                # An unlabelled source (from: null) records no original label; a mislabel
-                # records the label as written. Never write None as an attribute.
-                if raw_units in (None, ""):
-                    attrs["original_units"] = ""
-                    note = "units from the mission config; the basestation file carried none"
-                else:
-                    attrs["original_units"] = raw_units
-                    note = (
-                        f"units label {raw_units!r} in the basestation file corrected "
-                        f"to {correction['to']!r}"
-                    )
-                attrs["units"] = correction["to"]
-                attrs["comment"] = _append_comment(attrs.get("comment"), note)
                 _warn_once(
                     _UNIT_CORRECTED,
                     output_name,
