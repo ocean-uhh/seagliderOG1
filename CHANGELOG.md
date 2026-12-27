@@ -28,6 +28,11 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 - A dive the converter rejects is named in `conversion_rejected_dives`, and its scalars, sensors and globals are not used (#161).
 - `conversion_units` and the `TIME` records of shifted and dropped timestamps cover every dive, not only the first (#161).
 - The Processing page no longer says `DEPTH` is 0 m at GPS fixes (#161).
+- A `from: null` unit correction now labels an unlabeled scalar too; a copy that differs from its kept variable on some dives is listed under `differs_on` (#162).
+
+### Changed
+
+- Tests run in parallel by default (pytest-xdist, in the `test` extra; `pytest -n 0` for one process); the coverage gate, now 91%, runs in the Ubuntu 3.11 test job (#163).
 
 ## [0.3.1] - 2026-11-11
 
