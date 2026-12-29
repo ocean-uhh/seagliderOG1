@@ -41,6 +41,7 @@ __all__ = [
     "og1_file_variables",
     "process",
     "process_missions",
+    "recorded_file",
 ]
 
 _log = logging.getLogger(__name__)
@@ -843,7 +844,9 @@ def og1_file_variables(ds: xr.Dataset) -> list[str]:
 
     The rule and its two lists are in ``config/OG1_file_variables.yaml``: a variable
     with a vocabulary link that is not excluded, an included variable, an OG1-mandatory
-    variable, or the ``_QC`` flag of any of those. The full file holds every variable.
+    variable (``_MANDATORY_OG1_VARS`` and ``_MANDATORY_OG1_PREFIXES``), or the ``_QC``
+    flag of any of those or a flag one names in ``ancillary_variables``. The full file
+    holds every variable.
 
     Parameters
     ----------
@@ -869,6 +872,13 @@ def og1_file_variables(ds: xr.Dataset) -> list[str]:
     }
     kept |= {
         name for name in ds.data_vars if name.endswith("_QC") and name[:-3] in kept
+    }
+    # A flag shared by several variables (DAVG_CURR_QC) is named by them, not by its stem.
+    kept |= {
+        flag
+        for name in list(kept)
+        for flag in str(ds[name].attrs.get("ancillary_variables", "")).split()
+        if flag in ds.data_vars
     }
     return sorted(kept)
 
@@ -2298,6 +2308,30 @@ def process_missions(
     return [_convert_mission(m.path, out, **shared) for m in selected]
 
 
+def recorded_file(written_path: pathlib.Path, files: str) -> pathlib.Path:
+    """Return the file the conversion record and report pages belong to.
+
+    That is the file holding every variable: the full file when both are written,
+    else the one file written.
+
+    Parameters
+    ----------
+    written_path : pathlib.Path
+        The path :func:`process` returned: the OG1 file, or the full file when only
+        that is written.
+    files : {"both", "og1", "full"}
+        Which files were written.
+
+    Returns
+    -------
+    pathlib.Path
+        The full file beside ``written_path`` when ``files`` is ``"both"``, else
+        ``written_path``.
+
+    """
+    return writers.full_path(written_path) if files == "both" else written_path
+
+
 def _convert_mission(
     raw_dir: str | os.PathLike,
     output_dir: str | os.PathLike,
@@ -2482,9 +2516,10 @@ def _convert_mission(
             outputs[og1_path] = ds[og1_file_variables(ds)]
         if files in {"both", "full"}:
             outputs[full_file_path] = ds
-    # The record and the pages belong to the file that holds every variable, and are
-    # named after it; the OG1 format page describes the OG1 file.
-    record_path = full_file_path if full_file_path in outputs else og1_path
+    record_path = recorded_file(
+        og1_path if og1_path in outputs else full_file_path,
+        "og1" if draft else files,
+    )
     page = writers.conversion_path(record_path, ".html")
     if report_dir is not None:
         page = pathlib.Path(report_dir) / record_path.stem / page.name
@@ -2524,8 +2559,7 @@ def _convert_mission(
         _log.info("wrote %s", page)
         from seagliderOG1.reports._pages import write_linked_pages
 
-        og1_written_path = og1_path if og1_path in outputs else None
-        for linked in write_linked_pages(record_path, page, og1_path=og1_written_path):
+        for linked in write_linked_pages(record_path, page):
             _log.info("wrote %s", linked)
     return og1_path if og1_path in outputs else full_file_path
 

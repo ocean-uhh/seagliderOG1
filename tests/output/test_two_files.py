@@ -115,3 +115,37 @@ def test_cli_files_flag(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[st
     refused = ["process", str(config), "-o", str(out), "--files", "og1", "--report"]
     assert cli.main(refused) == 1
     assert "read the full file" in capsys.readouterr().err
+
+
+def test_shared_flag_follows_the_variables_that_name_it():
+    """A flag named in ``ancillary_variables`` goes in with its variable, whatever its stem."""
+    ds = xr.Dataset(
+        {
+            "DAVG_CURR_EAST": (
+                "N",
+                [0.1],
+                {"vocabulary": "x", "ancillary_variables": "DAVG_CURR_QC"},
+            ),
+            "DAVG_CURR_QC": ("N", [1]),
+            "gc_secs": ("N", [3.0]),
+        }
+    )
+    assert _convert.og1_file_variables(ds) == ["DAVG_CURR_EAST", "DAVG_CURR_QC"]
+
+
+def test_record_follows_the_files_written(both):
+    """The record belongs to the full file when both are written, else to the one file."""
+    og1, full = both
+    assert _convert.recorded_file(og1, "both") == full
+    assert _convert.recorded_file(og1, "og1") == og1
+    assert _convert.recorded_file(full, "full") == full
+
+
+def test_og1_page_from_a_full_file_lists_only_the_og1_variables(tmp_path: pathlib.Path):
+    """With only the full file written, the OG1 format page still describes the OG1 file."""
+    path = _convert._convert_mission(
+        SG005, tmp_path, dives=(1, 1), files="full", report=True
+    )
+    page = writers.page_path(path, "og1").read_text(encoding="utf-8")
+    assert "<code>log_" not in page
+    assert "<code>SIGTHETA</code>" not in page

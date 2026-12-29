@@ -4,10 +4,10 @@
 # A variable goes in the OG1 file when
 #   - it carries a vocabulary link and is not listed under exclude, or
 #   - it is listed under include, or
-#   - it is OG1-mandatory (TIME, LATITUDE, LONGITUDE, DEPTH, the TRAJECTORY,
-#     PROFILE and PHASE variables, and the PLATFORM_*, SENSOR_* and DEPLOYMENT_*
-#     variables), or
-#   - it is the _QC flag of a variable that goes in.
+#   - it is OG1-mandatory (the _MANDATORY_OG1_VARS and _MANDATORY_OG1_PREFIXES
+#     constants in _convert.py, also used by keep_variables), or
+#   - it is the _QC flag of a variable that goes in, or a flag one names in its
+#     ancillary_variables.
 
 # Values that follow from other variables in the OG1 file: the file keeps DEPTH and
 # POTDENS0 as the one density, and leaves these to the full file.

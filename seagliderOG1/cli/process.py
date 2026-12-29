@@ -200,7 +200,7 @@ def run(args: argparse.Namespace) -> int:
         (see the CLI family convention).
 
     """
-    from seagliderOG1 import _convert, readers, writers
+    from seagliderOG1 import _convert, readers
 
     config_path = pathlib.Path(args.config)
     if not config_path.is_file():
@@ -319,8 +319,7 @@ def run(args: argparse.Namespace) -> int:
             failed += 1
             continue
         print(f"wrote {out_path}")
-        # The record (and the pages) belong to the full file, when one is written.
-        record_path = writers.full_path(out_path) if args.files == "both" else out_path
+        record_path = _convert.recorded_file(out_path, args.files)
         if record_path != out_path:
             print(f"wrote {record_path}")
         _print_presence(record_path, report, args.report_dir)

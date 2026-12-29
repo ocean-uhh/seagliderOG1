@@ -23,7 +23,7 @@ import numpy as np
 import xarray as xr
 
 from seagliderOG1 import __version__, vocabularies, writers
-from seagliderOG1._convert import count_values
+from seagliderOG1._convert import count_values, og1_file_variables
 from seagliderOG1.reports import _masthead, _pages, _record, design
 from seagliderOG1.reports._env import get_template
 from seagliderOG1.reports._vendored import nc_tables
@@ -479,10 +479,15 @@ def passthrough_groups(ds: xr.Dataset) -> list[tuple[str, list[dict]]]:
 def render_og1(path: str | Path, *, title: str | None = None) -> str:
     """Return the OG1 format page for an OG1 file as a self-contained HTML string.
 
+    The page describes the variables the OG1 file holds
+    (:func:`seagliderOG1._convert.og1_file_variables`), so a full file gives the page of
+    the OG1 file written beside it.
+
     Parameters
     ----------
     path : str or pathlib.Path
-        An OG1 netCDF file written by :func:`seagliderOG1.convert`.
+        A netCDF file written by :func:`seagliderOG1.process`: the full file or the OG1
+        file.
     title : str, optional
         The page title; defaults to the file name.
 
@@ -495,7 +500,10 @@ def render_og1(path: str | Path, *, title: str | None = None) -> str:
     # Lazy: the conversion module imports this one's siblings at load time.
     from seagliderOG1.reports import conversion as conv
 
-    with xr.open_dataset(str(path), engine="netcdf4", decode_timedelta=False) as ds:
+    with xr.open_dataset(
+        str(path), engine="netcdf4", decode_timedelta=False
+    ) as ds_file:
+        ds = ds_file[og1_file_variables(ds_file)]
         ledger = _record.conversion_ledger(ds)
         requirements = conformance_rows(ds)
         groups = og1_variable_groups(ds)
@@ -562,11 +570,7 @@ def render_og1(path: str | Path, *, title: str | None = None) -> str:
 
 
 def write_og1_page(
-    nc_path: str | Path,
-    conversion_page: str | Path,
-    *,
-    title: str | None = None,
-    og1_path: str | Path | None = None,
+    nc_path: str | Path, conversion_page: str | Path, *, title: str | None = None
 ) -> Path:
     """Write the OG1 format page beside the conversion page and return it.
 
@@ -578,9 +582,6 @@ def write_og1_page(
         Where its conversion page was written; this page goes in the same folder.
     title : str, optional
         Page title; the file name by default.
-    og1_path : str or pathlib.Path, optional
-        The OG1 file written beside a full file ``nc_path``; the page describes it.
-        Default is None (the page describes ``nc_path``).
 
     Returns
     -------
@@ -589,5 +590,5 @@ def write_og1_page(
 
     """
     return _pages.write_page(
-        nc_path, conversion_page, "og1", render_og1(og1_path or nc_path, title=title)
+        nc_path, conversion_page, "og1", render_og1(nc_path, title=title)
     )
