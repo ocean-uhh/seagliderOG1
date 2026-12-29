@@ -23,5 +23,5 @@ The RBR coda's ``compensated_O2`` and ``uncompensated_O2`` are written as ``DOXY
 ``MOLAR_DOXY``, and the RBR tridente's ``bb700`` as ``BETA700``; each ``comment`` says the name
 was chosen from the units and the basestation comment.
 
-``process --files og1`` (``files="og1"`` in :func:`seagliderOG1.process`) writes the OG1 file
-alone, ``--files full`` the full file alone. ``seagliderOG1 report`` takes the full file.
+In Python, ``files="og1"`` or ``files="full"`` in :func:`seagliderOG1.process` writes one of
+the two files alone. ``seagliderOG1 report`` takes the full file.

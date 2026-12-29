@@ -46,8 +46,7 @@ It reads the full file and its conversion record; it does not convert again. The
 ``--force``. ``inspect`` prints text only. See :ref:`conversion_page` for what each page
 shows.
 
-``process`` writes the OG1 file ``<id>.nc`` and the full file ``<id>_full.nc``; ``--files og1``
-or ``--files full`` writes one of them alone (``--report`` needs the full file). The OG1 file
+``process`` writes the OG1 file ``<id>.nc`` and the full file ``<id>_full.nc``. The OG1 file
 holds the variables listed in ``config/OG1_file_variables.yaml``; the full file holds every
 variable.
 

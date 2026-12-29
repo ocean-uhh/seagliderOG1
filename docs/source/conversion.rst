@@ -28,7 +28,8 @@ changed over time. OG1 is a single, CF-compliant layout for sharing glider data.
 * two files per mission, all dive-climb cycles concatenated onto a single measurement axis
   (``sg_data_point`` becomes ``N_MEASUREMENTS``): the OG1 file ``<id>.nc``, which holds the
   variables listed in ``config/OG1_file_variables.yaml``, and the full file ``<id>_full.nc``,
-  which holds every variable (``process --files`` writes one of them alone);
+  which holds every variable (``files=`` in :func:`seagliderOG1.process` writes one of them
+  alone);
 * a conversion record ``<id>_full_conversion.json`` beside the full file (what was renamed,
   merged and dropped, and each variable's per-dive presence);
 * optionally the HTML report pages (see :ref:`conversion_page`).

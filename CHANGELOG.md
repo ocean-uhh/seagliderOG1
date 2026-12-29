@@ -40,7 +40,7 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 
 ### Added
 
-- `process --files og1|full` and `files=` in `process` write one of the two files alone (#164).
+- `files=` in `process` writes one of the two files alone (#164).
 - `report` (and `process --report`) writes six linked pages beside the OG1 file, not one:
   Conversion (the summary), Variables, Processing, Phase, Basestation and OG1 format
   (`<id>_<page>.html`). Open `<id>_conversion.html`; the nav reaches the others. See *The report

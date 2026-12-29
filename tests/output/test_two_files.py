@@ -13,9 +13,8 @@ import netCDF4
 import numpy as np
 import pytest
 import xarray as xr
-import yaml
 
-from seagliderOG1 import _convert, cli, vocabularies, writers
+from seagliderOG1 import _convert, vocabularies, writers
 
 ROOT = pathlib.Path(__file__).parent.resolve().parents[1]
 SG005 = ROOT / "data" / "demo_sg005"
@@ -92,29 +91,6 @@ def test_files_value_and_report_are_checked(tmp_path: pathlib.Path):
             SG005, tmp_path, dives=(1, 1), files="og1", report=True
         )
     assert not list(tmp_path.iterdir())
-
-
-def test_cli_files_flag(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]):
-    """``process --files og1`` writes the OG1 file only, and refuses ``--report``."""
-    config = tmp_path / "mission.yaml"
-    config.write_text(
-        yaml.safe_dump(
-            {
-                "config_version": 3,
-                "raw_dir": str(SG005),
-                "output_dir": "./",
-                "dives": [1, 1],
-                "contributors": [{"name": "Jane Doe", "role": "PI"}],
-                "institutions": [{"name": "Your Institution", "role": "Operator"}],
-            }
-        )
-    )
-    out = tmp_path / "out"
-    assert cli.main(["process", str(config), "-o", str(out), "--files", "og1"]) == 0
-    assert [p.name.endswith("_full.nc") for p in out.glob("*.nc")] == [False]
-    refused = ["process", str(config), "-o", str(out), "--files", "og1", "--report"]
-    assert cli.main(refused) == 1
-    assert "read the full file" in capsys.readouterr().err
 
 
 def test_shared_flag_follows_the_variables_that_name_it():
