@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>seagliderOG1._convert &mdash; seagliderOG1 0.3.1.post1.dev6 documentation</title>
+  <title>seagliderOG1._convert &mdash; seagliderOG1 0.3.1.post1.dev7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=20758594" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=30e82d0e"></script>
+      <script src="../../_static/documentation_options.js?v=9490a917"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -75,6 +75,7 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Changelog / Migration</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migrating_0_4_0.html">Migrating to 0.4.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../migrating_0_3_0.html">Migrating to 0.3.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../migrating_0_1_0.html">Migrating to 0.1.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
@@ -124,6 +125,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -148,8 +150,10 @@
     <span class="s2">"drop_variables"</span><span class="p">,</span>
     <span class="s2">"keep_variables"</span><span class="p">,</span>
     <span class="s2">"name_mapping"</span><span class="p">,</span>
+    <span class="s2">"og1_file_variables"</span><span class="p">,</span>
     <span class="s2">"process"</span><span class="p">,</span>
     <span class="s2">"process_missions"</span><span class="p">,</span>
+    <span class="s2">"recorded_file"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="n">_log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
@@ -945,6 +949,50 @@
             <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">,</span> <span class="p">[</span><span class="s2">"conversion_dropped_variables"</span><span class="p">],</span> <span class="s2">"derived"</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">og1_file_variables</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""List the variables of a converted dataset that the OG1 file holds.</span>
+
+<span class="sd">    The rule and its two lists are in ``config/OG1_file_variables.yaml``: a variable</span>
+<span class="sd">    with a vocabulary link that is not excluded, an included variable, an OG1-mandatory</span>
+<span class="sd">    variable (``_MANDATORY_OG1_VARS`` and ``_MANDATORY_OG1_PREFIXES``), or the ``_QC``</span>
+<span class="sd">    flag of any of those or a flag one names in ``ancillary_variables``. The full file</span>
+<span class="sd">    holds every variable.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds : xarray.Dataset</span>
+<span class="sd">        The converted dataset, as :func:`convert` returns it.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of str</span>
+<span class="sd">        Names of the data variables for the OG1 file, sorted; coordinates are not</span>
+<span class="sd">        listed (xarray keeps those the variables use).</span>
+
+<span class="sd">    """</span>
+    <span class="n">exclude</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">vocabularies</span><span class="o">.</span><span class="n">OG1_FILE_VARIABLES</span><span class="p">[</span><span class="s2">"exclude"</span><span class="p">])</span>
+    <span class="n">include</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">vocabularies</span><span class="o">.</span><span class="n">OG1_FILE_VARIABLES</span><span class="p">[</span><span class="s2">"include"</span><span class="p">])</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">name</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">data_vars</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"vocabulary"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">exclude</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">include</span>
+        <span class="ow">or</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_MANDATORY_OG1_VARS</span>
+        <span class="ow">or</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">_MANDATORY_OG1_PREFIXES</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">kept</span> <span class="o">|=</span> <span class="p">{</span>
+        <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">data_vars</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_QC"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">name</span><span class="p">[:</span><span class="o">-</span><span class="mi">3</span><span class="p">]</span> <span class="ow">in</span> <span class="n">kept</span>
+    <span class="p">}</span>
+    <span class="c1"># A flag shared by several variables (DAVG_CURR_QC) is named by them, not by its stem.</span>
+    <span class="n">kept</span> <span class="o">|=</span> <span class="p">{</span>
+        <span class="n">flag</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">flag</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ancillary_variables"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">flag</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">data_vars</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span>
 
 
 <span class="c1"># process_mission takes a keep_variables= argument, which shadows the function inside it.</span>
@@ -2193,6 +2241,7 @@
     <span class="n">report</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">report_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">files</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"both"</span><span class="p">,</span> <span class="s2">"og1"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"both"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Convert one mission from its configuration and write the OG1 file.</span>
 
@@ -2232,11 +2281,14 @@
 <span class="sd">    overwrite : bool, optional</span>
 <span class="sd">        Replace an existing output file (and, with ``report``, the page). Default is</span>
 <span class="sd">        False.</span>
+<span class="sd">    files : {"both", "og1", "full"}, optional</span>
+<span class="sd">        Which files to write: the OG1 file ``&lt;id&gt;.nc`` and the full file</span>
+<span class="sd">        ``&lt;id&gt;_full.nc`` (default), or one of them. Default is "both".</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    pathlib.Path</span>
-<span class="sd">        The path of the written OG1 file.</span>
+<span class="sd">        The path of the written OG1 file (of the full file with ``files="full"``).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -2283,6 +2335,7 @@
         <span class="n">overwrite</span><span class="o">=</span><span class="n">overwrite</span><span class="p">,</span>
         <span class="n">report</span><span class="o">=</span><span class="n">report</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"report"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span>
         <span class="n">report_dir</span><span class="o">=</span><span class="n">report_dir</span><span class="p">,</span>
+        <span class="n">files</span><span class="o">=</span><span class="n">files</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
@@ -2300,6 +2353,7 @@
     <span class="n">report</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">report_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">files</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"both"</span><span class="p">,</span> <span class="s2">"og1"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"both"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Convert every selected mission under a root, from one configuration.</span>
 
@@ -2333,6 +2387,9 @@
 <span class="sd">        With ``report``, write each page under ``&lt;report_dir&gt;/&lt;id&gt;/``. Default is None.</span>
 <span class="sd">    overwrite : bool, optional</span>
 <span class="sd">        Replace existing output files. Default is False.</span>
+<span class="sd">    files : {"both", "og1", "full"}, optional</span>
+<span class="sd">        Which files to write: the OG1 file ``&lt;id&gt;.nc`` and the full file</span>
+<span class="sd">        ``&lt;id&gt;_full.nc`` (default), or one of them. Default is "both".</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2365,10 +2422,35 @@
         <span class="s2">"overwrite"</span><span class="p">:</span> <span class="n">overwrite</span><span class="p">,</span>
         <span class="s2">"report"</span><span class="p">:</span> <span class="n">report</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"report"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span>
         <span class="s2">"report_dir"</span><span class="p">:</span> <span class="n">report_dir</span><span class="p">,</span>
+        <span class="s2">"files"</span><span class="p">:</span> <span class="n">files</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="k">if</span> <span class="n">output_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"output_dir"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"."</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">_convert_mission</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="o">**</span><span class="n">shared</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">selected</span><span class="p">]</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recorded_file</span><span class="p">(</span><span class="n">written_path</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span> <span class="n">files</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the file the conversion record and report pages belong to.</span>
+
+<span class="sd">    That is the file holding every variable: the full file when both are written,</span>
+<span class="sd">    else the one file written.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    written_path : pathlib.Path</span>
+<span class="sd">        The path :func:`process` returned: the OG1 file, or the full file when only</span>
+<span class="sd">        that is written.</span>
+<span class="sd">    files : {"both", "og1", "full"}</span>
+<span class="sd">        Which files were written.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pathlib.Path</span>
+<span class="sd">        The full file beside ``written_path`` when ``files`` is ``"both"``, else</span>
+<span class="sd">        ``written_path``.</span>
+
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">writers</span><span class="o">.</span><span class="n">full_path</span><span class="p">(</span><span class="n">written_path</span><span class="p">)</span> <span class="k">if</span> <span class="n">files</span> <span class="o">==</span> <span class="s2">"both"</span> <span class="k">else</span> <span class="n">written_path</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_convert_mission</span><span class="p">(</span>
@@ -2392,14 +2474,17 @@
     <span class="n">report</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">report_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">draft</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">files</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"both"</span><span class="p">,</span> <span class="s2">"og1"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"both"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert one mission directory to an OG1 file: read, convert, subset, write.</span>
+<span class="w">    </span><span class="sd">"""Convert one mission directory to an OG1 file and a full file: read, convert, write.</span>
 
 <span class="sd">    The internal primitive behind :func:`process` and the CLI ``process`` loop, taking</span>
-<span class="sd">    the metadata already merged (not a mission configuration). The file is written as</span>
-<span class="sd">    ``&lt;output_dir&gt;/&lt;id&gt;.nc``, where ``id`` is the converter-derived (or</span>
-<span class="sd">    ``deployment``-supplied) identifier, with the conversion record</span>
-<span class="sd">    ``&lt;id&gt;_conversion.json`` beside it.</span>
+<span class="sd">    the metadata already merged (not a mission configuration). The OG1 file is written</span>
+<span class="sd">    as ``&lt;output_dir&gt;/&lt;id&gt;.nc`` and holds the variables :func:`og1_file_variables`</span>
+<span class="sd">    lists; the full file ``&lt;id&gt;_full.nc`` holds every variable, with the conversion</span>
+<span class="sd">    record ``&lt;id&gt;_full_conversion.json`` beside it. ``id`` is the converter-derived (or</span>
+<span class="sd">    ``deployment``-supplied) identifier. A draft is written as one file, ``&lt;id&gt;.nc``,</span>
+<span class="sd">    with every variable and the record beside it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -2454,24 +2539,36 @@
 <span class="sd">        mission config, to see what the basestation files hold. The ``id`` (and so</span>
 <span class="sd">        every file name) ends ``_draft``, a ``draft`` global says why, and</span>
 <span class="sd">        ``Conventions`` drops ``OG-1.0``. Default is False.</span>
+<span class="sd">    files : {"both", "og1", "full"}, optional</span>
+<span class="sd">        Which files to write: both (default), the OG1 file only, or the full file</span>
+<span class="sd">        only. The conversion page reads the full file, so ``report`` needs it; with</span>
+<span class="sd">        ``"og1"`` the record is written beside the OG1 file. Ignored for a draft.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    pathlib.Path</span>
-<span class="sd">        The path of the written OG1 file.</span>
+<span class="sd">        The path of the written OG1 file, or of the full file when only that is</span>
+<span class="sd">        written (and of the one file of a draft).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If ``raw_dir`` is not a directory, holds no basestation files, or is a root of</span>
-<span class="sd">        ``SN/DATE`` missions; or as raised by :func:`convert`.</span>
+<span class="sd">        ``SN/DATE`` missions; if ``files`` is not one of the three values, or is</span>
+<span class="sd">        ``"og1"`` with ``report``; or as raised by :func:`convert`.</span>
 <span class="sd">    FileExistsError</span>
-<span class="sd">        If the output file or (with ``report``) the page exists and ``overwrite`` is</span>
+<span class="sd">        If an output file or (with ``report``) the page exists and ``overwrite`` is</span>
 <span class="sd">        False.</span>
 <span class="sd">    MetadataError</span>
 <span class="sd">        As raised by :func:`convert`.</span>
 
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">files</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"both"</span><span class="p">,</span> <span class="s2">"og1"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">}:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"files must be 'both', 'og1' or 'full', not </span><span class="si">{</span><span class="n">files</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">files</span> <span class="o">==</span> <span class="s2">"og1"</span> <span class="ow">and</span> <span class="n">report</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">draft</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"the conversion page reads the full file; pass files='both' with report"</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">missions</span> <span class="o">=</span> <span class="n">readers</span><span class="o">.</span><span class="n">discover_missions</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">raw_dir</span><span class="p">))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">missions</span><span class="p">:</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"no basestation files (pSSSDDDD*.nc) found in </span><span class="si">{</span><span class="n">raw_dir</span><span class="si">}</span><span class="s2">"</span>
@@ -2530,17 +2627,33 @@
         <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"Conventions"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">conventions</span><span class="p">)</span>
 
     <span class="n">output_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">.nc"</span>
-    <span class="n">page</span> <span class="o">=</span> <span class="n">writers</span><span class="o">.</span><span class="n">conversion_path</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">".html"</span><span class="p">)</span>
+    <span class="n">og1_path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">.nc"</span>
+    <span class="n">full_file_path</span> <span class="o">=</span> <span class="n">writers</span><span class="o">.</span><span class="n">full_path</span><span class="p">(</span><span class="n">og1_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">draft</span><span class="p">:</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="p">{</span><span class="n">og1_path</span><span class="p">:</span> <span class="n">ds</span><span class="p">}</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">files</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"both"</span><span class="p">,</span> <span class="s2">"og1"</span><span class="p">}:</span>
+            <span class="n">outputs</span><span class="p">[</span><span class="n">og1_path</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="n">og1_file_variables</span><span class="p">(</span><span class="n">ds</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">files</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"both"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">}:</span>
+            <span class="n">outputs</span><span class="p">[</span><span class="n">full_file_path</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds</span>
+    <span class="n">record_path</span> <span class="o">=</span> <span class="n">recorded_file</span><span class="p">(</span>
+        <span class="n">og1_path</span> <span class="k">if</span> <span class="n">og1_path</span> <span class="ow">in</span> <span class="n">outputs</span> <span class="k">else</span> <span class="n">full_file_path</span><span class="p">,</span>
+        <span class="s2">"og1"</span> <span class="k">if</span> <span class="n">draft</span> <span class="k">else</span> <span class="n">files</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">page</span> <span class="o">=</span> <span class="n">writers</span><span class="o">.</span><span class="n">conversion_path</span><span class="p">(</span><span class="n">record_path</span><span class="p">,</span> <span class="s2">".html"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">report_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">page</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">report_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">path</span><span class="o">.</span><span class="n">stem</span> <span class="o">/</span> <span class="n">page</span><span class="o">.</span><span class="n">name</span>
-    <span class="n">targets</span> <span class="o">=</span> <span class="p">[</span><span class="n">path</span><span class="p">,</span> <span class="n">page</span><span class="p">]</span> <span class="k">if</span> <span class="n">report</span> <span class="k">else</span> <span class="p">[</span><span class="n">path</span><span class="p">]</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">report_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">record_path</span><span class="o">.</span><span class="n">stem</span> <span class="o">/</span> <span class="n">page</span><span class="o">.</span><span class="n">name</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">outputs</span><span class="p">,</span> <span class="n">page</span><span class="p">]</span> <span class="k">if</span> <span class="n">report</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">outputs</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">draft</span><span class="p">:</span>
         <span class="c1"># A draft run writes four files; none is replaced without overwrite, the</span>
         <span class="c1"># proposal least of all (the user is told to edit it in place).</span>
-        <span class="n">targets</span> <span class="o">+=</span> <span class="p">[</span><span class="n">writers</span><span class="o">.</span><span class="n">conversion_path</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">".json"</span><span class="p">),</span> <span class="n">writers</span><span class="o">.</span><span class="n">proposal_path</span><span class="p">(</span><span class="n">path</span><span class="p">)]</span>
+        <span class="n">targets</span> <span class="o">+=</span> <span class="p">[</span>
+            <span class="n">writers</span><span class="o">.</span><span class="n">conversion_path</span><span class="p">(</span><span class="n">og1_path</span><span class="p">,</span> <span class="s2">".json"</span><span class="p">),</span>
+            <span class="n">writers</span><span class="o">.</span><span class="n">proposal_path</span><span class="p">(</span><span class="n">og1_path</span><span class="p">),</span>
+        <span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">overwrite</span><span class="p">:</span>
-        <span class="c1"># Otherwise the sidecar is not checked: it belongs to the .nc, and one left</span>
+        <span class="c1"># Otherwise the sidecar is not checked: it belongs to its .nc, and one left</span>
         <span class="c1"># beside a missing .nc is stale and is replaced with it.</span>
         <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">target</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -2550,20 +2663,26 @@
                     <span class="nb">str</span><span class="p">(</span><span class="n">target</span><span class="p">),</span>
                 <span class="p">)</span>
     <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">writers</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="n">overwrite</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="n">record</span><span class="p">)</span>
-    <span class="n">_log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"wrote </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">out_path</span><span class="p">,</span> <span class="n">ds_out</span> <span class="ow">in</span> <span class="n">outputs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">writers</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+            <span class="n">ds_out</span><span class="p">,</span>
+            <span class="n">out_path</span><span class="p">,</span>
+            <span class="n">overwrite</span><span class="o">=</span><span class="n">overwrite</span><span class="p">,</span>
+            <span class="n">record</span><span class="o">=</span><span class="n">record</span> <span class="k">if</span> <span class="n">out_path</span> <span class="o">==</span> <span class="n">record_path</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">_log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"wrote </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">out_path</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">report</span><span class="p">:</span>
         <span class="c1"># Lazy: reports.conversion imports this module at load time.</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">seagliderOG1.reports.conversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_conversion</span>
 
         <span class="n">page</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">page</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">render_conversion</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+        <span class="n">page</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">render_conversion</span><span class="p">(</span><span class="n">record_path</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
         <span class="n">_log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"wrote </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">page</span><span class="p">)</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">seagliderOG1.reports._pages</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_linked_pages</span>
 
-        <span class="k">for</span> <span class="n">linked</span> <span class="ow">in</span> <span class="n">write_linked_pages</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">page</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">linked</span> <span class="ow">in</span> <span class="n">write_linked_pages</span><span class="p">(</span><span class="n">record_path</span><span class="p">,</span> <span class="n">page</span><span class="p">):</span>
             <span class="n">_log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"wrote </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">linked</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">path</span>
+    <span class="k">return</span> <span class="n">og1_path</span> <span class="k">if</span> <span class="n">og1_path</span> <span class="ow">in</span> <span class="n">outputs</span> <span class="k">else</span> <span class="n">full_file_path</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">name_mapping</span><span class="p">(</span><span class="n">list_of_datasets</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
@@ -2859,6 +2978,17 @@
         <span class="c1"># Source attributes provide defaults; OG1 attributes take precedence.</span>
         <span class="n">attributes</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="n">original_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="n">attributes</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">og1_attributes</span><span class="p">)</span>
+        <span class="n">name_note</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">note</span>
+                <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">vocabularies</span><span class="o">.</span><span class="n">VARIABLE_NAME_NOTES</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">original_name</span> <span class="o">==</span> <span class="n">key</span> <span class="ow">or</span> <span class="n">original_name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">f</span><span class="s2">"_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">name_note</span><span class="p">:</span>
+            <span class="n">comment</span> <span class="o">=</span> <span class="n">attributes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"comment"</span><span class="p">)</span>
+            <span class="n">attributes</span><span class="p">[</span><span class="s2">"comment"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">comment</span><span class="si">}</span><span class="s2">; </span><span class="si">{</span><span class="n">name_note</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">comment</span> <span class="k">else</span> <span class="n">name_note</span>
         <span class="k">if</span> <span class="s2">"units"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">attributes</span> <span class="ow">and</span> <span class="n">_is_raw_count</span><span class="p">(</span>
             <span class="n">original_name</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="n">original_name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span>
         <span class="p">):</span>

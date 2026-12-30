@@ -26,9 +26,9 @@ directory:
 .. code-block:: console
 
    $ seagliderOG1 init --example        # writes ./sg271.yaml
-   $ seagliderOG1 process sg271.yaml    # writes the OG1 file and its conversion page
+   $ seagliderOG1 process sg271.yaml    # writes the OG1 file, the full file and the conversion page
 
-The output is ``sg271_20260302T193828_R.nc`` with ``sg271_20260302T193828_R_conversion.html``
+The output is ``sg271_20260302T193828_R.nc`` and ``sg271_20260302T193828_R_full.nc``, with ``sg271_20260302T193828_R_full_conversion.html``
 beside it. The hosted copy of that report is :ref:`example_report`; the same run as an executed
 notebook is :doc:`the demo notebook <demo-output>`.
 

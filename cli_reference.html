@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLI reference &mdash; seagliderOG1 0.3.1.post1.dev6 documentation</title>
+  <title>CLI reference &mdash; seagliderOG1 0.3.1.post1.dev7 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=30e82d0e"></script>
+      <script src="_static/documentation_options.js?v=9490a917"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -102,6 +102,7 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Changelog / Migration</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="migrating_0_4_0.html">Migrating to 0.4.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migrating_0_3_0.html">Migrating to 0.3.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migrating_0_1_0.html">Migrating to 0.1.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
@@ -162,16 +163,20 @@ determines the data-mode suffix of the output id: <code class="docutils literal 
 </section>
 <section id="report-pages">
 <h2>Report pages<a class="headerlink" href="#report-pages" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">seagliderOG1</span> <span class="pre">report</span> <span class="pre">FILE.nc</span></code> writes the HTML report pages for a written OG1 file —
-<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_conversion.html</span></code> and, beside it, <code class="docutils literal notranslate"><span class="pre">_variables</span></code>, <code class="docutils literal notranslate"><span class="pre">_processing</span></code>, <code class="docutils literal notranslate"><span class="pre">_phase</span></code>,
+<p><code class="docutils literal notranslate"><span class="pre">seagliderOG1</span> <span class="pre">report</span> <span class="pre">&lt;id&gt;_full.nc</span></code> writes the HTML report pages for a written full file —
+<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full_conversion.html</span></code> and, beside it, <code class="docutils literal notranslate"><span class="pre">_variables</span></code>, <code class="docutils literal notranslate"><span class="pre">_processing</span></code>, <code class="docutils literal notranslate"><span class="pre">_phase</span></code>,
 <code class="docutils literal notranslate"><span class="pre">_basestation</span></code> and <code class="docutils literal notranslate"><span class="pre">_og1</span></code> — beside the file by default, directly into <code class="docutils literal notranslate"><span class="pre">-o</span> <span class="pre">DIR</span></code>, or into
 <code class="docutils literal notranslate"><span class="pre">ROOT/&lt;id&gt;/</span></code> with <code class="docutils literal notranslate"><span class="pre">--report-dir</span> <span class="pre">ROOT</span></code>, so the pages can live apart from the archived data.
-It reads the OG1 file and its conversion record; it does not convert again. <code class="docutils literal notranslate"><span class="pre">process</span>
+It reads the full file and its conversion record; it does not convert again. The
+<code class="docutils literal notranslate"><span class="pre">_og1</span></code> page describes the OG1 file when <code class="docutils literal notranslate"><span class="pre">process</span></code> writes both. <code class="docutils literal notranslate"><span class="pre">process</span>
 <span class="pre">--report</span></code> (or <code class="docutils literal notranslate"><span class="pre">report:</span> <span class="pre">true</span></code> in <code class="docutils literal notranslate"><span class="pre">mission.yaml</span></code>) writes the same pages as it converts, and
 <code class="docutils literal notranslate"><span class="pre">process</span> <span class="pre">--report-dir</span> <span class="pre">ROOT</span></code> puts them under ROOT. An existing page is refused unless
 <code class="docutils literal notranslate"><span class="pre">--force</span></code>. <code class="docutils literal notranslate"><span class="pre">inspect</span></code> prints text only. See <a class="reference internal" href="conversion_page.html#conversion-page"><span class="std std-ref">The report pages</span></a> for what each page
 shows.</p>
-<p><code class="docutils literal notranslate"><span class="pre">process</span></code> also writes <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_conversion.json</span></code> beside each OG1 file: the input files (name,
+<p><code class="docutils literal notranslate"><span class="pre">process</span></code> writes the OG1 file <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;.nc</span></code> and the full file <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full.nc</span></code>. The OG1 file
+holds the variables listed in <code class="docutils literal notranslate"><span class="pre">config/OG1_file_variables.yaml</span></code>; the full file holds every
+variable.</p>
+<p><code class="docutils literal notranslate"><span class="pre">process</span></code> also writes <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full_conversion.json</span></code> beside the full file: the input files (name,
 size, dive number, dimension lengths and global-attribute count) and which dives each
 basestation variable was present in and had values in.
 It also holds each input variable’s dimensions, units, dtype and value count. The report pages
@@ -404,7 +409,7 @@ seagliderOG1 init sg005.yaml –raw-dir /data/005/  that file</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>--report</kbd></dt>
-<dd><p>also write the HTML pages &lt;id&gt;_conversion.html, &lt;id&gt;_variables.html, &lt;id&gt;_processing.html and &lt;id&gt;_phase.html beside each file</p>
+<dd><p>also write the HTML pages &lt;id&gt;_full_conversion.html, &lt;id&gt;_full_variables.html, &lt;id&gt;_full_processing.html and &lt;id&gt;_full_phase.html beside each file (needs the full file)</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>--report-dir</kbd></dt>

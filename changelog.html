@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Changelog &mdash; seagliderOG1 0.3.1.post1.dev6 documentation</title>
+  <title>Changelog &mdash; seagliderOG1 0.3.1.post1.dev7 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=30e82d0e"></script>
+      <script src="_static/documentation_options.js?v=9490a917"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -77,6 +77,7 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Changelog / Migration</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="migrating_0_4_0.html">Migrating to 0.4.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migrating_0_3_0.html">Migrating to 0.3.0</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migrating_0_1_0.html">Migrating to 0.1.0</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Changelog</a><ul>
@@ -154,6 +155,8 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 <section id="breaking-changes">
 <h3>Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>Each mission is written as two files, the OG1 file <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;.nc</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full.nc</span></code> with every variable (#164).</p></li>
+<li><p>The RBR coda oxygen is written as <code class="docutils literal notranslate"><span class="pre">DOXY</span></code> and <code class="docutils literal notranslate"><span class="pre">MOLAR_DOXY</span></code> and the RBR tridente bb700 as <code class="docutils literal notranslate"><span class="pre">BETA700</span></code>, each comment saying how the name was chosen (#164).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> is missing, not 0, at GPS fixes, where no pressure was measured (#160).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">PROFILE_DIRECTION</span></code> <code class="docutils literal notranslate"><span class="pre">_FillValue</span></code> is -127, not 0, so 0 (neither descending nor ascending) reads back as a value (#160).</p></li>
 <li><p>The basestation’s <code class="docutils literal notranslate"><span class="pre">density</span></code> is written as <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code>; TEOS-10 <code class="docutils literal notranslate"><span class="pre">POTDENS0</span></code> only when the basestation wrote none (#160).</p></li>
@@ -189,6 +192,7 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">files=</span></code> in <code class="docutils literal notranslate"><span class="pre">process</span></code> writes one of the two files alone (#164).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">report</span></code> (and <code class="docutils literal notranslate"><span class="pre">process</span> <span class="pre">--report</span></code>) writes six linked pages beside the OG1 file, not one:
 Conversion (the summary), Variables, Processing, Phase, Basestation and OG1 format
 (<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_&lt;page&gt;.html</span></code>). Open <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_conversion.html</span></code>; the nav reaches the others. See <em>The report

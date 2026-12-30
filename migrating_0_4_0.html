@@ -1,0 +1,170 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Migrating to 0.4.0 &mdash; seagliderOG1 0.3.1.post1.dev7 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=20758594" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=9490a917"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Migrating to 0.3.0" href="migrating_0_3_0.html" />
+    <link rel="prev" title="API reference" href="api.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            seagliderOG1
+              <img src="_static/logo_seaglider.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="demo.html">Demo: the sg271 sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="demo-output.html">Demo notebook</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">The conversion</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="conversion.html">What the conversion does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phase.html">How the phase is assigned</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibration_comments.html">How calibration comments are read</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verification.html">How the conversion is checked</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Report</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="conversion_page.html">The report pages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="example_report.html">Example report</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Configuration</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mission_yaml.html">mission.yaml reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units_mapping.html">Unit mapping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="variable_vocabulary.html">Variable vocabulary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="defaults.html">Packaged defaults and your local tables</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cli_reference.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Changelog / Migration</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Migrating to 0.4.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migrating_0_3_0.html">Migrating to 0.3.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migrating_0_1_0.html">Migrating to 0.1.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Links</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/ocean-uhh/seagliderOG1">GitHub repository</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">seagliderOG1</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Migrating to 0.4.0</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/migrating_0_4_0.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="migrating-to-0-4-0">
+<span id="migrating-0-4-0"></span><h1>Migrating to 0.4.0<a class="headerlink" href="#migrating-to-0-4-0" title="Link to this heading"></a></h1>
+<p>0.4.0 writes two files per mission instead of one. Reconvert your missions.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;id&gt;.nc</span></code></dt><dd><p>The OG1 file. It holds the variables listed in <code class="docutils literal notranslate"><span class="pre">config/OG1_file_variables.yaml</span></code>: each
+variable with a vocabulary link except those that follow from others (<code class="docutils literal notranslate"><span class="pre">DENSITY</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SIGMA_T</span></code>, <code class="docutils literal notranslate"><span class="pre">SIGTHETA</span></code>, <code class="docutils literal notranslate"><span class="pre">THETA</span></code>, <code class="docutils literal notranslate"><span class="pre">SOUND_VELOCITY</span></code>, <code class="docutils literal notranslate"><span class="pre">PSAL_RAW</span></code>), the OG1-mandatory
+variables, the GPS fix times, the gliderflightOG1 inputs and the <code class="docutils literal notranslate"><span class="pre">_QC</span></code> flag of each.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full.nc</span></code></dt><dd><p>Every variable, as <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;.nc</span></code> held before 0.4.0. The conversion record is
+<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full_conversion.json</span></code>, and the report pages are named after this file
+(<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full_conversion.html</span></code> and so on).</p>
+</dd>
+</dl>
+<p>Code that reads a basestation variable passed through under its own name (<code class="docutils literal notranslate"><span class="pre">log_*</span></code>,
+<code class="docutils literal notranslate"><span class="pre">gc_*</span></code>, <code class="docutils literal notranslate"><span class="pre">eng_*</span></code>, <code class="docutils literal notranslate"><span class="pre">sg_cal_*</span></code> and the like) reads <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full.nc</span></code>. The names in
+<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_full.nc</span></code> change to upper case in 0.5.0; do not rely on the lower-case names.</p>
+<p>The RBR coda’s <code class="docutils literal notranslate"><span class="pre">compensated_O2</span></code> and <code class="docutils literal notranslate"><span class="pre">uncompensated_O2</span></code> are written as <code class="docutils literal notranslate"><span class="pre">DOXY</span></code> and
+<code class="docutils literal notranslate"><span class="pre">MOLAR_DOXY</span></code>, and the RBR tridente’s <code class="docutils literal notranslate"><span class="pre">bb700</span></code> as <code class="docutils literal notranslate"><span class="pre">BETA700</span></code>; each <code class="docutils literal notranslate"><span class="pre">comment</span></code> says the name
+was chosen from the units and the basestation comment.</p>
+<p>In Python, <code class="docutils literal notranslate"><span class="pre">files=&quot;og1&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">files=&quot;full&quot;</span></code> in <a class="reference internal" href="api.html#seagliderOG1.process" title="seagliderOG1.process"><code class="xref py py-func docutils literal notranslate"><span class="pre">seagliderOG1.process()</span></code></a> writes one of
+the two files alone. <code class="docutils literal notranslate"><span class="pre">seagliderOG1</span> <span class="pre">report</span></code> takes the full file.</p>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="api.html" class="btn btn-neutral float-left" title="API reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="migrating_0_3_0.html" class="btn btn-neutral float-right" title="Migrating to 0.3.0" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Eleanor Frajka-Williams, Till Moritz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

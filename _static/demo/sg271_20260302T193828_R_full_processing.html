@@ -345,19 +345,19 @@ section { margin: 1.4rem 0; }
     <h1>sg271 · Drygalski Trough</h1>
     <span class="masthead-type">Processing</span>
   </div>
-  <p class="sub" style="margin:0 0 0.6rem; display:flex; justify-content:space-between; gap:1rem;"><span>Every step of the conversion, in the order it ran</span><span>generated 2026-12-27 11:49 UTC</span></p>
+  <p class="sub" style="margin:0 0 0.6rem; display:flex; justify-content:space-between; gap:1rem;"><span>Every step of the conversion, in the order it ran</span><span>generated 2026-12-30 09:07 UTC</span></p>
   
 
 <nav class="page-nav">
   <span class="page-nav-label">Pages:</span>
   
-  <a class="nav-pill nav-landing" href="sg271_20260302T193828_R_conversion.html">Conversion</a><a class="nav-pill nav-aggregate-a" href="sg271_20260302T193828_R_phase.html">Phase</a>
+  <a class="nav-pill nav-landing" href="sg271_20260302T193828_R_full_conversion.html">Conversion</a><a class="nav-pill nav-aggregate-a" href="sg271_20260302T193828_R_full_phase.html">Phase</a>
 </nav>
 
 <nav class="page-nav">
   <span class="page-nav-label">Provenance:</span>
   
-  <a class="nav-pill nav-component" href="sg271_20260302T193828_R_variables.html">Variables</a><span class="nav-pill nav-component nav-current" title="current page">Processing</span>
+  <a class="nav-pill nav-component" href="sg271_20260302T193828_R_full_variables.html">Variables</a><span class="nav-pill nav-component nav-current" title="current page">Processing</span>
 </nav>
 
 
@@ -366,11 +366,11 @@ section { margin: 1.4rem 0; }
 
 <nav class="inventory-strip">
   <span class="label">Data inventory:</span>
-  <a class="file-pill" href="sg271_20260302T193828_R_basestation.html">p2710001–0003.nc</a><a class="file-pill" href="sg271_20260302T193828_R_og1.html">sg271_20260302T193828_R.nc</a>
+  <a class="file-pill" href="sg271_20260302T193828_R_full_basestation.html">p2710001–0003.nc</a><a class="file-pill" href="sg271_20260302T193828_R_full_og1.html">sg271_20260302T193828_R_full.nc</a>
 </nav>
 
 
-  <dl class="meta-grid"><div><dt>Glider</dt><dd>sg271 · WMO 8901140</dd></div><div><dt>Model</dt><dd>University of Washington Seaglider SGX glider</dd></div><div><dt>Project</dt><dd>PycnMix</dd></div><div><dt>Institution</dt><dd>University of Hamburg</dd></div><div><dt>Site</dt><dd>Drygalski Trough</dd></div><div><dt>Deployed</dt><dd>2026-03-02 19:24 UTC</dd></div><div><dt>Deployment position</dt><dd>72° 58.80′ S, 171° 24.50′ E</dd></div><div><dt>Duration</dt><dd>2 h 07 m</dd></div><div><dt>Dives</dt><dd>3 (1–3)</dd></div><div><dt>Max depth</dt><dd>108 m</dd></div><div><dt>Basestation</dt><dd>basestation v3.0.6 · seaglider 67.01</dd></div><div><dt>Mode</dt><dd>real time</dd></div><div><dt>Source</dt><dd>3 dive files</dd></div><div><dt>Processed</dt><dd>2026-12-27 11:49 UTC</dd></div><div><dt>Losses</dt><dd style="color:var(--warn);">⚠ 8 kinds</dd></div><div><dt>OG1 conformance</dt><dd style="color:var(--warn);">⚠ 1 mandatory not met</dd></div>
+  <dl class="meta-grid"><div><dt>Glider</dt><dd>sg271 · WMO 8901140</dd></div><div><dt>Model</dt><dd>University of Washington Seaglider SGX glider</dd></div><div><dt>Project</dt><dd>PycnMix</dd></div><div><dt>Institution</dt><dd>University of Hamburg</dd></div><div><dt>Site</dt><dd>Drygalski Trough</dd></div><div><dt>Deployed</dt><dd>2026-03-02 19:24 UTC</dd></div><div><dt>Deployment position</dt><dd>72° 58.80′ S, 171° 24.50′ E</dd></div><div><dt>Duration</dt><dd>2 h 07 m</dd></div><div><dt>Dives</dt><dd>3 (1–3)</dd></div><div><dt>Max depth</dt><dd>108 m</dd></div><div><dt>Basestation</dt><dd>basestation v3.0.6 · seaglider 67.01</dd></div><div><dt>Mode</dt><dd>real time</dd></div><div><dt>Source</dt><dd>3 dive files</dd></div><div><dt>Processed</dt><dd>2026-12-30 09:07 UTC</dd></div><div><dt>Losses</dt><dd style="color:var(--warn);">⚠ 8 kinds</dd></div><div><dt>OG1 conformance</dt><dd style="color:var(--warn);">⚠ 1 mandatory not met</dd></div>
   </dl>
   <a class="wordmark" href="https://github.com/ocean-uhh/seagliderOG1">seagliderOG1</a>
 </div>
@@ -394,7 +394,7 @@ section { margin: 1.4rem 0; }
 <td class="vars">not recorded</td><td>no: the dive&#39;s data is not written</td>
 <td class="not-recorded">log only</td><td class="code"><code>_pipeline._validate_coords</code></td></tr>
 <tr id="step-3"><td>3</td><td><span class="stage">Map names</span><br><strong>rename to OG1</strong></td><td>config/OG1_variable_names.yaml; eng_, instrument_, ctd_ and &lt;instrument&gt;_ prefixes are stripped before the lookup</td>
-<td class="vars">55: buoyancy, codaTODO_O2_sat, codaTODO_temp, conductivity, …</td><td>yes</td>
+<td class="vars">58: buoyancy, codaTODO_compensated_O2, codaTODO_O2_sat, codaTODO_temp, …</td><td>yes</td>
 <td>original_name on each variable</td><td class="code"><code>_pipeline.og1_name_mapping</code></td></tr>
 <tr id="step-4"><td>4</td><td><span class="stage">Map names</span><br><strong>shared OG1 name</strong></td><td>when several basestation variables map to one OG1 name, the first (CTD first, then not QC, then input order) keeps it; the others become NAME_2, NAME_3, without OG1 attributes</td>
 <td class="vars">5: DEPTH_2, DEPTH_3, PRES_3, TEMP_2, …</td><td>yes</td>
@@ -406,7 +406,7 @@ section { margin: 1.4rem 0; }
 <td class="vars">6: density, density_insitu, sg_cal_volmax, sigma_t, …</td><td>yes</td>
 <td>original_units and comment on each</td><td class="code"><code>_convert._to_canonical_units</code></td></tr>
 <tr id="step-7"><td>7</td><td><span class="stage">Units</span><br><strong>respell units</strong></td><td>a known spelling is replaced by the canonical one (meters to m, degrees to degree), factor 1</td>
-<td class="vars">76: absolute_salinity, codaTODO_ontime_a, codaTODO_ontime_b, codaTODO_temp, …</td><td>the original spelling is not kept</td>
+<td class="vars">79: absolute_salinity, codaTODO_compensated_O2, codaTODO_ontime_a, codaTODO_ontime_b, …</td><td>the original spelling is not kept</td>
 <td class="not-recorded">not recorded</td><td class="code"><code>_convert._canonical_passthrough_units</code></td></tr>
 <tr id="step-8"><td>8</td><td><span class="stage">Merge onto TIME</span><br><strong>split by dimension</strong></td><td>the variables of each basestation dimension are grouped with that dimension&#39;s time variable</td>
 <td class="vars">10: codaTODO_data_point, ctd_data_point, depth_data_point, gc_event, …</td><td>yes</td>
@@ -481,7 +481,7 @@ section { margin: 1.4rem 0; }
 </tbody></table>
 </section>
 
-<footer>Generated by seagliderOG1 v0.3.1.post1.dev6 &nbsp;&middot;&nbsp; 2026-12-27T11:49:52+00:00</footer>
+<footer>Generated by seagliderOG1 v0.3.1.post1.dev7 &nbsp;&middot;&nbsp; 2026-12-30T09:07:19+00:00</footer>
 <script>
 document.querySelectorAll('table').forEach(function (table) {
   if (table.hasAttribute('data-nosort')) { return; }
