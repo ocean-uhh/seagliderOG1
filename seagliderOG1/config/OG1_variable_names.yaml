@@ -34,6 +34,10 @@ trajectory: TRAJECTORY
 # (feat/derived-variables). dissolved_oxygen_sat is a per-mass saturation concentration, not OG1
 # OXYSAT's percent saturation, so it is not mapped either. See drop recommendations.
 O2_sat: OXYSAT
+# RBR coda oxygen (sg271); the names come from units and the basestation comments, see
+# OG1_variable_name_notes.yaml.
+compensated_O2: DOXY
+uncompensated_O2: MOLAR_DOXY
 oxygen_concentration: DOXY
 chlorophyll: CHLA
 sigma_theta: SIGTHETA
@@ -68,6 +72,7 @@ particulate_backscatter: BBP700
 backscatter_scaled: BBP700
 backscatter_raw: RBBP700
 chla470: CHLA
+bb700: BETA700
 fdom365: CDOM
 potential_temperature: THETA
 O2_saturation: OXYSAT

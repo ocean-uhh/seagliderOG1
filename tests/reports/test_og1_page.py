@@ -18,7 +18,7 @@ SG271 = ROOT / "seagliderOG1" / "data" / "sg271"
 @pytest.fixture(scope="module")
 def sg271(tmp_path_factory: pytest.TempPathFactory):
     path = _convert._convert_mission(
-        SG271, tmp_path_factory.mktemp("sg271_og1"), report=True
+        SG271, tmp_path_factory.mktemp("sg271_og1"), report=True, files="full"
     )
     ds = xr.open_dataset(path, engine="netcdf4", decode_timedelta=False)
     yield path, ds

@@ -29,7 +29,7 @@ template from the first basestation file, check it, then convert.
    $ seagliderOG1 draft --raw-dir /data/005/20080606             # optional: a draft page, no config
    $ seagliderOG1 init sg005.yaml --raw-dir /data/005/20080606   # template from the first file
    $ seagliderOG1 validate sg005.yaml                            # config, raw_dir, dive range
-   $ seagliderOG1 process  sg005.yaml                            # -> <output_dir>/<id>.nc
+   $ seagliderOG1 process  sg005.yaml                            # -> <id>.nc and <id>_full.nc
 
 ``init`` fills the platform block from the basestation file; open ``sg005.yaml`` and complete
 the contributor and institution records before ``validate``. For a root of ``SN/DATE`` mission
@@ -45,8 +45,8 @@ From Python
 -----------
 
 One call does what ``process`` does for one mission — read, convert, write
-``<output_dir>/<id>.nc`` — taking the ``mission.yaml`` as its only argument and returning the
-path written:
+``<output_dir>/<id>.nc`` and ``<output_dir>/<id>_full.nc`` — taking the ``mission.yaml`` as its
+only argument and returning the path of the OG1 file:
 
 .. code-block:: python
 

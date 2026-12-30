@@ -51,7 +51,7 @@ def dev_data() -> pathlib.Path:
 def sg005_og1(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
     """Return an OG1 file converted from sg005 dive 1, with its sidecar; do not edit."""
     return _convert._convert_mission(
-        SG005, tmp_path_factory.mktemp("sg005_og1"), dives=(1, 1)
+        SG005, tmp_path_factory.mktemp("sg005_og1"), dives=(1, 1), files="full"
     )
 
 
@@ -76,7 +76,9 @@ def converted_missions(tmp_path_factory: pytest.TempPathFactory) -> dict:
     (``test_reference``, ``no_missing_on_read``) segfaults netCDF/HDF5. Do not edit."""
     out = {}
     for name, raw in {"sg271": SG271, "sg005": SG005}.items():
-        path = _convert._convert_mission(raw, tmp_path_factory.mktemp(name))
+        path = _convert._convert_mission(
+            raw, tmp_path_factory.mktemp(name), files="full"
+        )
         raws = [
             xr.open_dataset(p, engine="netcdf4", decode_times=False)
             for p in sorted(raw.glob("p*.nc"))

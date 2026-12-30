@@ -20,7 +20,7 @@ SG271 = ROOT / "seagliderOG1" / "data" / "sg271"
 @pytest.fixture(scope="module")
 def sg271(tmp_path_factory: pytest.TempPathFactory):
     path = _convert._convert_mission(
-        SG271, tmp_path_factory.mktemp("sg271_basestation"), report=True
+        SG271, tmp_path_factory.mktemp("sg271_basestation"), report=True, files="full"
     )
     return path, _record.conversion_sidecar(path)
 
@@ -126,7 +126,7 @@ def test_page_is_written_and_linked(sg271):
 
 def test_no_page_without_a_record(tmp_path):
     """Without the conversion record nothing describes the dive files, so no page."""
-    path = _convert._convert_mission(SG271, tmp_path)
+    path = _convert._convert_mission(SG271, tmp_path, files="full")
     writers.conversion_path(path, ".json").unlink()
     assert basestation.render_basestation(path) is None
 

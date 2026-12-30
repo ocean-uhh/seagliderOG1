@@ -70,7 +70,7 @@ Keys
    * - ``report``
      - bool
      - ``false``
-     - Also write the HTML conversion page ``<id>_conversion.html`` beside each file (as
+     - Also write the HTML conversion page ``<id>_full_conversion.html`` beside the full file (as
        ``process --report``).
    * - ``platform``
      - mapping
@@ -255,7 +255,7 @@ The template ``init`` writes (fill the nulls before ``validate``):
    repair: false           # run repair_files on the basestation files (writes the raw_dir tree)
    keep_variables: null    # optional list of science variables to keep; null = all
    drop_variables: null    # optional list of names to leave out of the file; null = none
-   report: false           # also write <id>_conversion.html beside each file
+   report: false           # also write <id>_full_conversion.html beside the full file
 
    platform:               # UPPER keys -> variables, lower keys -> attributes
      PLATFORM_SERIAL_NUMBER: sg005   # required -> variable; from platform_id

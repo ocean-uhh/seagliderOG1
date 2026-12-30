@@ -44,7 +44,7 @@ def test_page_section_order(tmp_path) -> None:
     """The Conversion page's sections render summary first, then what to fix and what was lost."""
     import re
 
-    path = _convert._convert_mission(DATA, tmp_path, dives=(1, 2))
+    path = _convert._convert_mission(DATA, tmp_path, dives=(1, 2), files="full")
     html = conversion.render_conversion(path)
     ids = re.findall(r'<section id="([^"]+)">', html)
     assert ids == [
@@ -68,6 +68,7 @@ def test_page_summary_with_and_without_sidecar(tmp_path) -> None:
     path = _convert._convert_mission(
         pathlib.Path(__file__).parent.resolve().parent.parent / "data" / "demo_sg005",
         tmp_path,
+        files="full",
     )
     html = conversion.render_conversion(path)
     assert "<dt>Dive files read</dt><dd>5</dd>" in html
@@ -86,7 +87,7 @@ def test_phase_page_beside_the_conversion_page(tmp_path) -> None:
     from seagliderOG1.reports import phase as phase_page
     from seagliderOG1.reports import report
 
-    path = _convert._convert_mission(DATA, tmp_path / "a", dives=(1, 3))
+    path = _convert._convert_mission(DATA, tmp_path / "a", dives=(1, 3), files="full")
     page = report(path, overwrite=True)
     written = writers.phase_page_path(path)
     assert written.exists()
@@ -638,6 +639,7 @@ def test_config_suggestions_on_the_page(tmp_path):
         dives=(4, 9),
         platform={"LANDSTATION_VERSION": "basestation v2.9"},
         report=True,
+        files="full",
     )
     html = (tmp_path / f"{path.stem}_conversion.html").read_text(encoding="utf-8")
     assert "mission.yaml against the data" in html

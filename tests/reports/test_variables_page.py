@@ -20,7 +20,9 @@ SG271 = ROOT / "seagliderOG1" / "data" / "sg271"
 
 @pytest.fixture(scope="module")
 def sg271(tmp_path_factory: pytest.TempPathFactory):
-    path = _convert._convert_mission(SG271, tmp_path_factory.mktemp("sg271_index"))
+    path = _convert._convert_mission(
+        SG271, tmp_path_factory.mktemp("sg271_index"), files="full"
+    )
     ds = xr.open_dataset(path, engine="netcdf4", decode_timedelta=False)
     ledger = _record.conversion_ledger(ds)
     record = _record.conversion_sidecar(path)
@@ -114,7 +116,7 @@ def test_without_a_record_the_inputs_are_none(sg271):
 def test_variables_page_lists_every_variable(tmp_path):
     """The page written with the report names every basestation input and links back to the
     conversion page; it is current on its own nav pill."""
-    path = _convert._convert_mission(SG271, tmp_path, report=True)
+    path = _convert._convert_mission(SG271, tmp_path, report=True, files="full")
     page = writers.page_path(path, "variables")
     assert page.is_file()
     html = page.read_text(encoding="utf-8")

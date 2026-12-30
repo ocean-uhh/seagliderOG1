@@ -78,8 +78,9 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
         "--report",
         action="store_true",
         help=(
-            "also write the HTML pages <id>_conversion.html, <id>_variables.html, "
-            "<id>_processing.html and <id>_phase.html beside each file"
+            "also write the HTML pages <id>_full_conversion.html, "
+            "<id>_full_variables.html, <id>_full_processing.html and "
+            "<id>_full_phase.html beside each file (needs the full file)"
         ),
     )
     parser.add_argument(
@@ -252,8 +253,11 @@ def run(args: argparse.Namespace) -> int:
                 else (max(mission.dives) if mission.dives else "?")
             )
             page_dir = f"{args.report_dir}/<id>" if args.report_dir else output_dir
-            page = f" + {page_dir}/<id>_conversion.html" if report else ""
-            print(f"{mission.path} dives [{lo}, {hi}] -> {output_dir}/<id>.nc{page}")
+            page = f" + {page_dir}/<id>_full_conversion.html" if report else ""
+            print(
+                f"{mission.path} dives [{lo}, {hi}] -> "
+                f"{output_dir}/<id>.nc, <id>_full.nc{page}"
+            )
         print(f"{len(selected)} would convert, 0 skipped, 0 failed")
         return 0
 
@@ -300,7 +304,10 @@ def run(args: argparse.Namespace) -> int:
             failed += 1
             continue
         print(f"wrote {out_path}")
-        _print_presence(out_path, report, args.report_dir)
+        record_path = _convert.recorded_file(out_path, "both")
+        if record_path != out_path:
+            print(f"wrote {record_path}")
+        _print_presence(record_path, report, args.report_dir)
         converted += 1
 
     print(f"{converted} converted, {skipped} skipped, {failed} failed")

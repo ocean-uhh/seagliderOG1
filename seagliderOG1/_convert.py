@@ -13,6 +13,7 @@ import pathlib
 import warnings
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -37,8 +38,10 @@ __all__ = [
     "drop_variables",
     "keep_variables",
     "name_mapping",
+    "og1_file_variables",
     "process",
     "process_missions",
+    "recorded_file",
 ]
 
 _log = logging.getLogger(__name__)
@@ -834,6 +837,50 @@ def keep_variables(ds: xr.Dataset, names: list[str]) -> xr.Dataset:
             result.attrs, ["conversion_dropped_variables"], "derived"
         )
     return result
+
+
+def og1_file_variables(ds: xr.Dataset) -> list[str]:
+    """List the variables of a converted dataset that the OG1 file holds.
+
+    The rule and its two lists are in ``config/OG1_file_variables.yaml``: a variable
+    with a vocabulary link that is not excluded, an included variable, an OG1-mandatory
+    variable (``_MANDATORY_OG1_VARS`` and ``_MANDATORY_OG1_PREFIXES``), or the ``_QC``
+    flag of any of those or a flag one names in ``ancillary_variables``. The full file
+    holds every variable.
+
+    Parameters
+    ----------
+    ds : xarray.Dataset
+        The converted dataset, as :func:`convert` returns it.
+
+    Returns
+    -------
+    list of str
+        Names of the data variables for the OG1 file, sorted; coordinates are not
+        listed (xarray keeps those the variables use).
+
+    """
+    exclude = set(vocabularies.OG1_FILE_VARIABLES["exclude"])
+    include = set(vocabularies.OG1_FILE_VARIABLES["include"])
+    kept = {
+        name
+        for name in ds.data_vars
+        if (ds[name].attrs.get("vocabulary") and name not in exclude)
+        or name in include
+        or name in _MANDATORY_OG1_VARS
+        or name.startswith(_MANDATORY_OG1_PREFIXES)
+    }
+    kept |= {
+        name for name in ds.data_vars if name.endswith("_QC") and name[:-3] in kept
+    }
+    # A flag shared by several variables (DAVG_CURR_QC) is named by them, not by its stem.
+    kept |= {
+        flag
+        for name in list(kept)
+        for flag in str(ds[name].attrs.get("ancillary_variables", "")).split()
+        if flag in ds.data_vars
+    }
+    return sorted(kept)
 
 
 # process_mission takes a keep_variables= argument, which shadows the function inside it.
@@ -2077,6 +2124,7 @@ def process(
     report: bool = False,
     report_dir: str | os.PathLike | None = None,
     overwrite: bool = False,
+    files: Literal["both", "og1", "full"] = "both",
 ) -> pathlib.Path:
     """Convert one mission from its configuration and write the OG1 file.
 
@@ -2116,11 +2164,14 @@ def process(
     overwrite : bool, optional
         Replace an existing output file (and, with ``report``, the page). Default is
         False.
+    files : {"both", "og1", "full"}, optional
+        Which files to write: the OG1 file ``<id>.nc`` and the full file
+        ``<id>_full.nc`` (default), or one of them. Default is "both".
 
     Returns
     -------
     pathlib.Path
-        The path of the written OG1 file.
+        The path of the written OG1 file (of the full file with ``files="full"``).
 
     Raises
     ------
@@ -2167,6 +2218,7 @@ def process(
         overwrite=overwrite,
         report=report or bool(cfg.get("report", False)),
         report_dir=report_dir,
+        files=files,
     )
 
 
@@ -2181,6 +2233,7 @@ def process_missions(
     report: bool = False,
     report_dir: str | os.PathLike | None = None,
     overwrite: bool = False,
+    files: Literal["both", "og1", "full"] = "both",
 ) -> list[pathlib.Path]:
     """Convert every selected mission under a root, from one configuration.
 
@@ -2214,6 +2267,9 @@ def process_missions(
         With ``report``, write each page under ``<report_dir>/<id>/``. Default is None.
     overwrite : bool, optional
         Replace existing output files. Default is False.
+    files : {"both", "og1", "full"}, optional
+        Which files to write: the OG1 file ``<id>.nc`` and the full file
+        ``<id>_full.nc`` (default), or one of them. Default is "both".
 
     Returns
     -------
@@ -2246,9 +2302,34 @@ def process_missions(
         "overwrite": overwrite,
         "report": report or bool(cfg.get("report", False)),
         "report_dir": report_dir,
+        "files": files,
     }
     out = output_dir if output_dir is not None else (cfg.get("output_dir") or ".")
     return [_convert_mission(m.path, out, **shared) for m in selected]
+
+
+def recorded_file(written_path: pathlib.Path, files: str) -> pathlib.Path:
+    """Return the file the conversion record and report pages belong to.
+
+    That is the file holding every variable: the full file when both are written,
+    else the one file written.
+
+    Parameters
+    ----------
+    written_path : pathlib.Path
+        The path :func:`process` returned: the OG1 file, or the full file when only
+        that is written.
+    files : {"both", "og1", "full"}
+        Which files were written.
+
+    Returns
+    -------
+    pathlib.Path
+        The full file beside ``written_path`` when ``files`` is ``"both"``, else
+        ``written_path``.
+
+    """
+    return writers.full_path(written_path) if files == "both" else written_path
 
 
 def _convert_mission(
@@ -2272,14 +2353,17 @@ def _convert_mission(
     report: bool = False,
     report_dir: str | os.PathLike | None = None,
     draft: bool = False,
+    files: Literal["both", "og1", "full"] = "both",
 ) -> pathlib.Path:
-    """Convert one mission directory to an OG1 file: read, convert, subset, write.
+    """Convert one mission directory to an OG1 file and a full file: read, convert, write.
 
     The internal primitive behind :func:`process` and the CLI ``process`` loop, taking
-    the metadata already merged (not a mission configuration). The file is written as
-    ``<output_dir>/<id>.nc``, where ``id`` is the converter-derived (or
-    ``deployment``-supplied) identifier, with the conversion record
-    ``<id>_conversion.json`` beside it.
+    the metadata already merged (not a mission configuration). The OG1 file is written
+    as ``<output_dir>/<id>.nc`` and holds the variables :func:`og1_file_variables`
+    lists; the full file ``<id>_full.nc`` holds every variable, with the conversion
+    record ``<id>_full_conversion.json`` beside it. ``id`` is the converter-derived (or
+    ``deployment``-supplied) identifier. A draft is written as one file, ``<id>.nc``,
+    with every variable and the record beside it.
 
     Parameters
     ----------
@@ -2334,24 +2418,36 @@ def _convert_mission(
         mission config, to see what the basestation files hold. The ``id`` (and so
         every file name) ends ``_draft``, a ``draft`` global says why, and
         ``Conventions`` drops ``OG-1.0``. Default is False.
+    files : {"both", "og1", "full"}, optional
+        Which files to write: both (default), the OG1 file only, or the full file
+        only. The conversion page reads the full file, so ``report`` needs it; with
+        ``"og1"`` the record is written beside the OG1 file. Ignored for a draft.
 
     Returns
     -------
     pathlib.Path
-        The path of the written OG1 file.
+        The path of the written OG1 file, or of the full file when only that is
+        written (and of the one file of a draft).
 
     Raises
     ------
     ValueError
         If ``raw_dir`` is not a directory, holds no basestation files, or is a root of
-        ``SN/DATE`` missions; or as raised by :func:`convert`.
+        ``SN/DATE`` missions; if ``files`` is not one of the three values, or is
+        ``"og1"`` with ``report``; or as raised by :func:`convert`.
     FileExistsError
-        If the output file or (with ``report``) the page exists and ``overwrite`` is
+        If an output file or (with ``report``) the page exists and ``overwrite`` is
         False.
     MetadataError
         As raised by :func:`convert`.
 
     """
+    if files not in {"both", "og1", "full"}:
+        msg = f"files must be 'both', 'og1' or 'full', not {files!r}"
+        raise ValueError(msg)
+    if files == "og1" and report and not draft:
+        msg = "the conversion page reads the full file; pass files='both' with report"
+        raise ValueError(msg)
     missions = readers.discover_missions(str(raw_dir))
     if not missions:
         msg = f"no basestation files (pSSSDDDD*.nc) found in {raw_dir}"
@@ -2410,17 +2506,33 @@ def _convert_mission(
         ds.attrs["Conventions"] = ", ".join(conventions)
 
     output_dir = pathlib.Path(output_dir)
-    path = output_dir / f"{ds.attrs['id']}.nc"
-    page = writers.conversion_path(path, ".html")
+    og1_path = output_dir / f"{ds.attrs['id']}.nc"
+    full_file_path = writers.full_path(og1_path)
+    if draft:
+        outputs = {og1_path: ds}
+    else:
+        outputs = {}
+        if files in {"both", "og1"}:
+            outputs[og1_path] = ds[og1_file_variables(ds)]
+        if files in {"both", "full"}:
+            outputs[full_file_path] = ds
+    record_path = recorded_file(
+        og1_path if og1_path in outputs else full_file_path,
+        "og1" if draft else files,
+    )
+    page = writers.conversion_path(record_path, ".html")
     if report_dir is not None:
-        page = pathlib.Path(report_dir) / path.stem / page.name
-    targets = [path, page] if report else [path]
+        page = pathlib.Path(report_dir) / record_path.stem / page.name
+    targets = [*outputs, page] if report else list(outputs)
     if draft:
         # A draft run writes four files; none is replaced without overwrite, the
         # proposal least of all (the user is told to edit it in place).
-        targets += [writers.conversion_path(path, ".json"), writers.proposal_path(path)]
+        targets += [
+            writers.conversion_path(og1_path, ".json"),
+            writers.proposal_path(og1_path),
+        ]
     if not overwrite:
-        # Otherwise the sidecar is not checked: it belongs to the .nc, and one left
+        # Otherwise the sidecar is not checked: it belongs to its .nc, and one left
         # beside a missing .nc is stale and is replaced with it.
         for target in targets:
             if target.exists():
@@ -2430,20 +2542,26 @@ def _convert_mission(
                     str(target),
                 )
     output_dir.mkdir(parents=True, exist_ok=True)
-    writers.write(ds, path, overwrite=overwrite, record=record)
-    _log.info("wrote %s", path)
+    for out_path, ds_out in outputs.items():
+        writers.write(
+            ds_out,
+            out_path,
+            overwrite=overwrite,
+            record=record if out_path == record_path else None,
+        )
+        _log.info("wrote %s", out_path)
     if report:
         # Lazy: reports.conversion imports this module at load time.
         from seagliderOG1.reports.conversion import render_conversion
 
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(render_conversion(path), encoding="utf-8")
+        page.write_text(render_conversion(record_path), encoding="utf-8")
         _log.info("wrote %s", page)
         from seagliderOG1.reports._pages import write_linked_pages
 
-        for linked in write_linked_pages(path, page):
+        for linked in write_linked_pages(record_path, page):
             _log.info("wrote %s", linked)
-    return path
+    return og1_path if og1_path in outputs else full_file_path
 
 
 def name_mapping(list_of_datasets: Sequence[xr.Dataset]) -> pd.DataFrame:
@@ -2739,6 +2857,17 @@ def apply_og1_vocabulary(
         # Source attributes provide defaults; OG1 attributes take precedence.
         attributes = ds[original_name].attrs.copy()
         attributes.update(og1_attributes)
+        name_note = next(
+            (
+                note
+                for key, note in vocabularies.VARIABLE_NAME_NOTES.items()
+                if original_name == key or original_name.endswith(f"_{key}")
+            ),
+            None,
+        )
+        if name_note:
+            comment = attributes.get("comment")
+            attributes["comment"] = f"{comment}; {name_note}" if comment else name_note
         if "units" not in attributes and _is_raw_count(
             original_name, ds[original_name].attrs
         ):

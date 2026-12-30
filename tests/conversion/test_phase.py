@@ -34,14 +34,18 @@ def _unmasked(path: pathlib.Path) -> xr.Dataset:
 @pytest.fixture(scope="module")
 def sg271(tmp_path_factory: pytest.TempPathFactory) -> xr.Dataset:
     """Return sg271 dives 1-3 (basestation 3.0.6, state table) converted to OG1."""
-    out = _convert._convert_mission(SG271, tmp_path_factory.mktemp("sg271_phase"))
+    out = _convert._convert_mission(
+        SG271, tmp_path_factory.mktemp("sg271_phase"), files="full"
+    )
     return _unmasked(out)
 
 
 @pytest.fixture(scope="module")
 def sg005(tmp_path_factory: pytest.TempPathFactory) -> xr.Dataset:
     """Return sg005 dives 1-5 (basestation 2.8, G&C events, no state table) as OG1."""
-    out = _convert._convert_mission(SG005, tmp_path_factory.mktemp("sg005_phase"))
+    out = _convert._convert_mission(
+        SG005, tmp_path_factory.mktemp("sg005_phase"), files="full"
+    )
     return _unmasked(out)
 
 
@@ -291,7 +295,7 @@ def test_state_times_in_1970_are_not_used(sg271):
 def test_basestation_2_10_dive_converts_with_its_own_date(tmp_path):
     """sg033 2010-09-03 (basestation 2.10, public at NCEI): gc_state_secs are seconds from
     the dive start; the file no longer starts in 1970, and the state table assigns PHASE."""
-    out = _convert._convert_mission(SG033_BS210, tmp_path)
+    out = _convert._convert_mission(SG033_BS210, tmp_path, files="full")
     assert "1970" not in out.name
     ds = _unmasked(out)
     assert ds["TIME"].values.min() > np.datetime64("2010-01-01")
@@ -306,7 +310,7 @@ def test_dg042_converts_with_its_own_date(dev_data, tmp_path):
     raw = tmp_path / "raw"
     raw.mkdir()
     shutil.copy(dev_data / "p0420001.nc", raw / "p0420001.nc")
-    out = _convert._convert_mission(raw, tmp_path / "out")
+    out = _convert._convert_mission(raw, tmp_path / "out", files="full")
     assert "1970" not in out.name
 
 
@@ -367,7 +371,7 @@ def test_phase_is_written_as_byte_with_fill_value_0(tmp_path):
     """On disk PHASE is int8 with _FillValue 0, as the OG1 format lists it."""
     import netCDF4
 
-    out = _convert._convert_mission(SG271, tmp_path, dives=(2, 2))
+    out = _convert._convert_mission(SG271, tmp_path, dives=(2, 2), files="full")
     with netCDF4.Dataset(out) as nc:
         assert nc["PHASE"].dtype == np.int8
         assert nc["PHASE"].getncattr("_FillValue") == 0
@@ -481,7 +485,7 @@ def test_sg537_transition_runs_to_the_last_rise_above_d_flare(dev_data, tmp_path
     raw = tmp_path / "raw"
     raw.mkdir()
     shutil.copy(dev_data / "p5370001.nc", raw / "p5370001.nc")
-    ds = _unmasked(_convert._convert_mission(raw, tmp_path / "out"))
+    ds = _unmasked(_convert._convert_mission(raw, tmp_path / "out", files="full"))
     d_flare = float(ds["log_D_FLARE"].values)
     phase, depth = ds["PHASE"].values, ds["DEPTH"].values
     transition = phase == _phase.TRANSITION

@@ -1,0 +1,6 @@
+# Variables whose OG1 name was chosen from their units and the basestation comment, not from
+# the sensor's documentation. Each note is added to the variable's comment in the output, keyed
+# by the basestation name as OG1_variable_names.yaml maps it (sensor prefix removed).
+compensated_O2: "OG1 name chosen from the units and this comment; not checked against the sensor's documentation"
+uncompensated_O2: "OG1 name chosen from the units and this comment; not checked against the sensor's documentation"
+bb700: "OG1 name chosen from the units and this comment; the calibration certificate is in m-1 sr-1"
