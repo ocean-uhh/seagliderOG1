@@ -65,11 +65,12 @@ dl.glossary dd { margin: 0; color: var(--gray-5); max-width: 78ch; }
 <section id="variables">
 <h2>{{ secs.mark["variables"] }} Variable index</h2>
 <p class="caption">Every basestation variable ({{ input_count }}), then every variable the converter built. The basestation name is above, the name in the OG1 file below; search either. Units, dtype and values show the basestation form above the OG1 form.
+Variables passed through unchanged are hidden until <em>passthrough</em> is pressed, so the page opens on what the conversion changed.
 <strong>Highlight rule:</strong> a <em>Values</em> cell is highlighted when the number of non-missing values in the OG1 file differs from the basestation files (for a scalar: the dives with a value).
 {%- if not record_present %} The conversion record beside this file has no input variables (written by an older version), so the basestation columns read <em>not recorded</em>.{% endif %}</p>
 <div class="controls" role="group" aria-label="Filter the variable index">
 <input id="q" type="search" placeholder="Search a basestation or OG1 name…" aria-label="Search by name">
-{%- for key, n in fates %}<button type="button" class="chip" data-fate="{{ key }}" aria-pressed="false" title="{{ fate_meanings[key] }}">{{ key }} ({{ n }})</button>{% endfor %}
+{%- for key, n in fates %}<button type="button" class="chip" data-fate="{{ key }}" aria-pressed="{{ 'false' if key == 'passthrough' else 'true' }}" title="{{ fate_meanings[key] }}">{{ key }} ({{ n }})</button>{% endfor %}
 <span class="chip-gap"></span>
 {%- for s in subsystems %}<button type="button" class="chip" data-subsystem="{{ s }}" aria-pressed="false">{{ s }}</button>{% endfor %}
 <span class="chip-gap"></span>
@@ -140,6 +141,9 @@ dl.glossary dd { margin: 0; color: var(--gray-5); max-width: 78ch; }
   var rows = Array.prototype.slice.call(document.querySelectorAll("#index > tbody > tr"));
   var count = document.getElementById("count");
   var on = { fate: new Set(), subsystem: new Set(), mark: new Set() };
+  document.querySelectorAll(".chip[data-fate][aria-pressed='true']").forEach(function (c) {
+    on.fate.add(c.dataset.fate);
+  });
   document.querySelectorAll(".chip").forEach(function (c) {
     c.addEventListener("click", function () {
       var kind = c.dataset.fate ? "fate" : c.dataset.subsystem ? "subsystem" : "mark";

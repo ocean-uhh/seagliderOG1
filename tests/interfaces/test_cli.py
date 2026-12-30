@@ -15,7 +15,7 @@ import sys
 import pytest
 import yaml
 
-from seagliderOG1 import cli, mission
+from seagliderOG1 import cli, mission, writers
 from seagliderOG1.cli import _mission
 
 DATA_DIR = pathlib.Path(__file__).parent.resolve().parent.parent / "data" / "demo_sg005"
@@ -755,7 +755,7 @@ def test_process_dry_run_ignores_existing_output(tmp_path: pathlib.Path) -> None
 def test_process_report_writes_page_and_refuses_existing(
     tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """--report writes <id>_full_conversion.html; an existing page without --force fails."""
+    """--report writes <id>_conversion.html; an existing page without --force fails."""
     out = tmp_path / "out"
     config = _write_config(tmp_path / "mission.yaml", output_dir=str(out), dives=[1, 1])
     assert cli.main(["process", str(config), "--report", "-n"]) == 0
@@ -764,7 +764,7 @@ def test_process_report_writes_page_and_refuses_existing(
 
     assert cli.main(["process", str(config), "--report"]) == 0
     (nc,) = out.glob("*_full.nc")
-    page = out / f"{nc.stem}_conversion.html"
+    page = out / writers.page_path(nc, "conversion").name
     assert page.is_file()
 
     nc.unlink()
@@ -796,7 +796,7 @@ def test_process_report_presence_line_names_the_basestation_page(
     config = _write_config(tmp_path / "mission.yaml", output_dir=str(out))
     assert cli.main(["process", str(config), "--report"]) == 0
     (nc,) = out.glob("*_full.nc")
-    page = out / f"{nc.stem}_basestation.html"
+    page = out / writers.page_path(nc, "basestation").name
     assert page.is_file()
     assert f"(3 patterns) — see {page}" in capsys.readouterr().out
 
@@ -837,10 +837,12 @@ def test_process_report_dir_writes_pages_apart_from_the_data(
     config = _write_config(tmp_path / "mission.yaml", output_dir=str(out), dives=[1, 1])
     assert cli.main(["process", str(config), "--report-dir", str(site)]) == 0
     (nc,) = out.glob("*_full.nc")
-    assert (site / nc.stem / f"{nc.stem}_conversion.html").is_file()
+    assert (
+        site / writers.report_stem(nc) / writers.page_path(nc, "conversion").name
+    ).is_file()
     assert not list(out.glob("*.html"))
     assert (
-        out / f"{nc.stem}_conversion.json"
+        out / writers.conversion_path(nc, ".json").name
     ).is_file()  # the sidecar stays with the data
 
 

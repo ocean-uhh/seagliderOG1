@@ -128,7 +128,8 @@ def page_nav(
     dict
         ``{"rows": [...], "inventory": [...]}``. The inventory strip names the basestation
         dive files (when the conversion record lists them), linking to the Basestation
-        page, then the OG1 file, linking to its OG1 format page (not for a draft).
+        page, the full file, linking to the Variables page, then the OG1 file, linking to
+        its OG1 format page (not for a draft).
 
     """
     rows = []
@@ -152,11 +153,22 @@ def page_nav(
                 "href": writers.page_path(path, "basestation").name,
             }
         )
+    name = Path(path).name
+    if name.endswith("_full.nc") and not draft:
+        inventory.append(
+            {
+                "state": "current" if current == "variables" else "link",
+                "label": name,
+                "href": writers.page_path(path, "variables").name,
+            }
+        )
     if not draft:
         inventory.append(
             {
                 "state": "current" if current == "og1" else "link",
-                "label": Path(path).name,
+                "label": name.removesuffix("_full.nc") + ".nc"
+                if name.endswith("_full.nc")
+                else name,
                 "href": writers.page_path(path, "og1").name,
             }
         )

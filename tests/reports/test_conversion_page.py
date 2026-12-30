@@ -11,7 +11,7 @@ import netCDF4
 import numpy as np
 import yaml
 
-from seagliderOG1 import _convert, readers, vocabularies
+from seagliderOG1 import _convert, readers, vocabularies, writers
 from seagliderOG1.reports import _record, conversion, phase
 
 script_dir = pathlib.Path(__file__).parent.parent.absolute()
@@ -148,9 +148,9 @@ def test_verdict_counts_required_variables_and_meanings_name_sections():
     """Mandatory covers variables too; Meaning texts name sections, not numbers."""
     recon = [("Renamed", "1", "x"), ("Basestation inputs", "1", "")]
     ledger = {"dropped": [], "removed": []}
-    clause = conversion._verdict_clauses(recon, ledger, False, True)[-1]
-    assert clause == {"text": "OG1 mandatory incomplete (variables)", "bad": True}
-    clause = conversion._verdict_clauses(recon, ledger, False, False)[-1]
+    clause = conversion._verdict_clauses(recon, ledger, ["PLATFORM_MODEL"])[-1]
+    assert clause == {"text": "OG1 mandatory: 1 not met (PLATFORM_MODEL)", "bad": True}
+    clause = conversion._verdict_clauses(recon, ledger, [])[-1]
     assert clause == {"text": "OG1 mandatory complete", "bad": False}
     ds = _dataset()
     ledger = _record.conversion_ledger(ds)
@@ -641,7 +641,9 @@ def test_config_suggestions_on_the_page(tmp_path):
         report=True,
         files="full",
     )
-    html = (tmp_path / f"{path.stem}_conversion.html").read_text(encoding="utf-8")
+    html = (tmp_path / writers.page_path(path, "conversion").name).read_text(
+        encoding="utf-8"
+    )
     assert "mission.yaml against the data" in html
     assert "2 dives converted, 4 to 5." in html
     assert ">dives: [4, 9]</textarea>" in html and ">dives: [4, 5]</textarea>" in html

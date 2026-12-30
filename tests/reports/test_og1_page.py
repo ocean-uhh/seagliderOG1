@@ -4,6 +4,7 @@ On the bundled sg271 sample (basestation 3.0.6, dives 1-3).
 """
 
 import pathlib
+import re
 
 import pytest
 import xarray as xr
@@ -42,13 +43,26 @@ def test_conformance_covers_every_requirement(sg271):
     assert all(r["met"] for r in mandatory)
 
 
-def test_units_check_finds_the_deployment_variables(sg271):
-    """DEPLOYMENT_LATITUDE and _LONGITUDE carry no units in the file, so the units check
-    names them (a fix still to make in the converter)."""
-    rows = og1.conformance_rows(sg271[1])
+def test_units_check_finds_a_variable_without_units(sg271):
+    """The written DEPLOYMENT_LATITUDE carries the OG1 units; without them the units check
+    names it, and the masthead and verdict count it as a mandatory item not met."""
+    ds = sg271[1]
+    assert ds["DEPLOYMENT_LATITUDE"].attrs["units"] == "degrees_north"
+    assert og1.check_mandatory(ds) == []
+    ds = ds.copy(deep=True)
+    ds["DEPLOYMENT_LATITUDE"].attrs.pop("units")
+    rows = og1.conformance_rows(ds)
     units = next(r for r in rows if r["name"] == "units as the OG1 table")
     assert not units["met"]
     assert "DEPLOYMENT_LATITUDE" in units["value"]
+    assert og1.check_mandatory(ds) == ["units as the OG1 table"]
+
+
+def test_deployment_time_reads_as_a_date(sg271):
+    """A scalar time is shown as a date, not as nanoseconds."""
+    rows = og1.conformance_rows(sg271[1])
+    value = next(r["value"] for r in rows if r["name"] == "DEPLOYMENT_TIME")
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d", value)
 
 
 def test_og1_variables_are_grouped(sg271):

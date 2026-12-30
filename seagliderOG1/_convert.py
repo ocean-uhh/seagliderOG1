@@ -1856,10 +1856,10 @@ def convert(
     else:
         dep_time = ds_og1.TIME.values[~np.isnan(ds_og1.TIME)][0]
     ds_og1["DEPLOYMENT_LATITUDE"] = xr.DataArray(
-        dep_lat, attrs={"long_name": "latitude of deployment"}
+        dep_lat, attrs=dict(vocabularies.vocab_attrs["DEPLOYMENT_LATITUDE"])
     )
     ds_og1["DEPLOYMENT_LONGITUDE"] = xr.DataArray(
-        dep_lon, attrs={"long_name": "longitude of deployment"}
+        dep_lon, attrs=dict(vocabularies.vocab_attrs["DEPLOYMENT_LONGITUDE"])
     )
     ds_og1["DEPLOYMENT_TIME"] = xr.DataArray(
         dep_time, attrs={"long_name": "time of deployment"}
@@ -2361,7 +2361,7 @@ def _convert_mission(
     the metadata already merged (not a mission configuration). The OG1 file is written
     as ``<output_dir>/<id>.nc`` and holds the variables :func:`og1_file_variables`
     lists; the full file ``<id>_full.nc`` holds every variable, with the conversion
-    record ``<id>_full_conversion.json`` beside it. ``id`` is the converter-derived (or
+    record ``<id>_conversion.json`` beside it. ``id`` is the converter-derived (or
     ``deployment``-supplied) identifier. A draft is written as one file, ``<id>.nc``,
     with every variable and the record beside it.
 
@@ -2522,7 +2522,7 @@ def _convert_mission(
     )
     page = writers.conversion_path(record_path, ".html")
     if report_dir is not None:
-        page = pathlib.Path(report_dir) / record_path.stem / page.name
+        page = pathlib.Path(report_dir) / writers.report_stem(record_path) / page.name
     targets = [*outputs, page] if report else list(outputs)
     if draft:
         # A draft run writes four files; none is replaced without overwrite, the

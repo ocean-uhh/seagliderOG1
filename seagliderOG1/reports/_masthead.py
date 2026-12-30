@@ -49,7 +49,8 @@ PAGE_TYPES: dict[str, tuple[str, str, str]] = {
 def _degrees_minutes(value: float, positive: str, negative: str, width: int) -> str:
     """Return a coordinate as degrees and decimal minutes, e.g. ``72° 58.80′ S``."""
     hemisphere = positive if value >= 0 else negative
-    degrees, minutes = divmod(abs(value) * 60, 60)
+    # Round to the printed precision first, so 64.99999 reads 65° 00.00′, not 64° 60.00′.
+    degrees, minutes = divmod(round(abs(value) * 60, 2), 60)
     return f"{int(degrees):0{width}d}° {minutes:05.2f}′ {hemisphere}"
 
 
@@ -164,18 +165,10 @@ def _facts(
     add("Processed", _utc(attrs.get("date_created")))
     ledger = _record.conversion_ledger(ds)
     rows = _index.variable_rows(ds, ledger, record)
-    kinds = [
-        loss
-        for loss in processing.losses(record, rows)
-        if loss["count"] or loss["count"] is None
-    ]
-    add("Losses", f"⚠ {len(kinds)} kinds" if kinds else "none", bool(kinds))
+    summary = processing.losses_text(processing.losses(record, rows))
+    add("Losses", "none" if summary == "none" else f"⚠ {summary}", summary != "none")
     if not draft:
-        unmet = [
-            r
-            for r in og1.conformance_rows(ds)
-            if r["tier"] == "mandatory" and not r["met"]
-        ]
+        unmet = og1.check_mandatory(ds)
         add(
             "OG1 conformance",
             f"⚠ {len(unmet)} mandatory not met"

@@ -78,9 +78,9 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
         "--report",
         action="store_true",
         help=(
-            "also write the HTML pages <id>_full_conversion.html, "
-            "<id>_full_variables.html, <id>_full_processing.html and "
-            "<id>_full_phase.html beside each file (needs the full file)"
+            "also write the HTML pages <id>_conversion.html, "
+            "<id>_variables.html, <id>_processing.html and "
+            "<id>_phase.html beside each file (needs the full file)"
         ),
     )
     parser.add_argument(
@@ -253,7 +253,7 @@ def run(args: argparse.Namespace) -> int:
                 else (max(mission.dives) if mission.dives else "?")
             )
             page_dir = f"{args.report_dir}/<id>" if args.report_dir else output_dir
-            page = f" + {page_dir}/<id>_full_conversion.html" if report else ""
+            page = f" + {page_dir}/<id>_conversion.html" if report else ""
             print(
                 f"{mission.path} dives [{lo}, {hi}] -> "
                 f"{output_dir}/<id>.nc, <id>_full.nc{page}"

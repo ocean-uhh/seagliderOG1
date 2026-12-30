@@ -25,7 +25,16 @@ if TYPE_CHECKING:
     pass
 
 from seagliderOG1 import __version__, contributors, vocabularies, writers
-from seagliderOG1.reports import _index, _masthead, _pages, _record, design, processing
+from seagliderOG1._convert import og1_file_variables
+from seagliderOG1.reports import (
+    _index,
+    _masthead,
+    _pages,
+    _record,
+    design,
+    og1,
+    processing,
+)
 from seagliderOG1.reports._env import get_template
 from seagliderOG1.reports._vendored import nc_tables
 
@@ -632,8 +641,7 @@ def _coverage_computed(ds: xr.Dataset) -> dict[str, dict[str, object]]:
 def _verdict_clauses(
     reconciliation: list[tuple[str, str, str]],
     ledger: dict,
-    requirement_amber: bool,
-    og1_required_incomplete: bool = False,
+    mandatory_unmet: list[str],
 ) -> list[dict[str, object]]:
     """Return the Before → after verdict clauses, each amber when false.
 
@@ -643,10 +651,9 @@ def _verdict_clauses(
         The reconciliation rows; the last is the basestation input total.
     ledger : dict
         The parsed ledger.
-    requirement_amber : bool
-        Whether a mandatory OG1 global is missing.
-    og1_required_incomplete : bool, default False
-        Whether a variable OG1 requires is missing (the "Required by OG1" tier).
+    mandatory_unmet : list of str
+        The mandatory OG1 requirements not met (:func:`seagliderOG1.reports.og1.check_mandatory`),
+        the same list the masthead counts.
 
     Returns
     -------
@@ -658,15 +665,6 @@ def _verdict_clauses(
     accounted = sum(int(row[1]) for row in reconciliation[:-1])
     n_dropped = len(ledger["dropped"])
     n_removed = len(ledger["removed"])
-    # Mandatory means both the required globals and the required variables.
-    missing = [
-        part
-        for part, short in (
-            ("globals", requirement_amber),
-            ("variables", og1_required_incomplete),
-        )
-        if short
-    ]
     return [
         {
             "text": f"{accounted} of {inputs} inputs accounted for",
@@ -684,9 +682,10 @@ def _verdict_clauses(
         },
         {
             "text": "OG1 mandatory complete"
-            if not missing
-            else f"OG1 mandatory incomplete ({' and '.join(missing)})",
-            "bad": bool(missing),
+            if not mandatory_unmet
+            else f"OG1 mandatory: {len(mandatory_unmet)} not met "
+            f"({', '.join(mandatory_unmet)})",
+            "bad": bool(mandatory_unmet),
         },
     ]
 
@@ -1450,9 +1449,7 @@ def _tiles(
     dives = ((record or {}).get("presence") or {}).get("dives") or []
     n_in = ledger["input_variable_count"]
     accounted = sum(1 for r in rows if r["basestation"] and r["fate"] != "unattributed")
-    counted = [loss for loss in loss_rows if loss["count"]]
-    unknown = [loss for loss in loss_rows if loss["count"] is None]
-    touched = sum(loss["count"] or 0 for loss in loss_rows)
+    loss_text = processing.losses_text(loss_rows)
     fates = dict(_fate_counts(rows))
     factors = sum(1 for r in rows if r["factor"] not in (None, 1) and r["basestation"])
     downcast = sum(
@@ -1476,9 +1473,8 @@ def _tiles(
         },
         {
             "label": "Losses",
-            "value": f"{len(counted)} kinds, {touched} items"
-            + (f"; {len(unknown)} not recorded" if unknown else ""),
-            "bad": bool(counted or unknown),
+            "value": loss_text,
+            "bad": loss_text != "none",
         },
         {
             "label": "Renamed to OG1",
@@ -1593,7 +1589,7 @@ def render_conversion(
         reconciliation, _reconciliation_caption = _reconciliation(ds, ledger)
         requirement_text, requirement_amber = _requirement_summary(ds)
         verdict_clauses = _verdict_clauses(
-            reconciliation, ledger, requirement_amber, og1_required_incomplete
+            reconciliation, ledger, og1.check_mandatory(ds)
         )
         rows = _index.variable_rows(ds, ledger, sidecar)
         steps = processing.processing_steps(ds, ledger, sidecar, rows)
@@ -1631,6 +1627,7 @@ def render_conversion(
         calibration_comments=calibration_comments,
         calibration_columns=calibration_columns,
         record_present=sidecar is not None,
+        og1_count=0 if draft else len(og1_file_variables(ds)),
         requirement_text=requirement_text,
         requirement_amber=requirement_amber,
         record_name=writers.conversion_path(path, ".json").name,

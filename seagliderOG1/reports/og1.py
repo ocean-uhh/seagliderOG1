@@ -117,6 +117,8 @@ def conformance_rows(ds: xr.Dataset) -> list[Requirement]:
         value = ""
         if present and ds[name].ndim:
             value = f"{int(ds[name].notnull().sum()):,} values"
+        elif present and ds[name].dtype.kind == "M":
+            value = nc_tables.fmt_datetime(ds[name].values)
         elif present:
             value = _text(ds[name].values.item(), 40)
         out.append(
@@ -157,6 +159,31 @@ def conformance_rows(ds: xr.Dataset) -> list[Requirement]:
             }
         )
     return out
+
+
+def check_mandatory(ds: xr.Dataset) -> list[str]:
+    """Return the names of the mandatory OG1 requirements the OG1 file does not meet.
+
+    The one source for every "mandatory" claim on the report pages. A full file is
+    first reduced to the variables its OG1 file holds.
+
+    Parameters
+    ----------
+    ds : xarray.Dataset
+        An open OG1 or full file.
+
+    Returns
+    -------
+    list of str
+        The ``name`` of each mandatory row of :func:`conformance_rows` that is not met.
+
+    """
+    og1_ds = ds[og1_file_variables(ds)]
+    return [
+        rr["name"]
+        for rr in conformance_rows(og1_ds)
+        if rr["tier"] == "mandatory" and not rr["met"]
+    ]
 
 
 def _minmax(var: xr.DataArray) -> str:
