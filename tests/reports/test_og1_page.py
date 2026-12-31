@@ -44,10 +44,11 @@ def test_conformance_covers_every_requirement(sg271):
 
 
 def test_units_check_finds_a_variable_without_units(sg271):
-    """The written DEPLOYMENT_LATITUDE carries the OG1 units; without them the units check
+    """The written deployment variables have their OG1 attributes; without units the units check
     names it, and the masthead and verdict count it as a mandatory item not met."""
     ds = sg271[1]
     assert ds["DEPLOYMENT_LATITUDE"].attrs["units"] == "degrees_north"
+    assert ds["DEPLOYMENT_TIME"].attrs["standard_name"] == "time"
     assert og1.check_mandatory(ds) == []
     ds = ds.copy(deep=True)
     ds["DEPLOYMENT_LATITUDE"].attrs.pop("units")

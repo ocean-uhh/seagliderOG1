@@ -1861,8 +1861,13 @@ def convert(
     ds_og1["DEPLOYMENT_LONGITUDE"] = xr.DataArray(
         dep_lon, attrs=dict(vocabularies.vocab_attrs["DEPLOYMENT_LONGITUDE"])
     )
+    # units and calendar are set when the file is written, as for TIME.
+    time_attrs = vocabularies.vocab_attrs["DEPLOYMENT_TIME"]
     ds_og1["DEPLOYMENT_TIME"] = xr.DataArray(
-        dep_time, attrs={"long_name": "time of deployment"}
+        dep_time,
+        attrs={
+            kk: vv for kk, vv in time_attrs.items() if kk not in ("units", "calendar")
+        },
     )
 
     # ---- -------------------------------------------- ----

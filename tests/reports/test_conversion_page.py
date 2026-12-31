@@ -158,27 +158,6 @@ def test_verdict_counts_required_variables_and_meanings_name_sections():
     assert not any("§" in meaning for _label, _count, meaning in rows)
 
 
-def test_og1_required_rows_all_present_on_demo() -> None:
-    """The OG1-required tier lists the checker's 14 names + the dimension, all present on demo."""
-    ds = _dataset()
-    ledger = _record.conversion_ledger(ds)
-    rows, caption, incomplete = conversion._og1_required_rows(
-        ds, ledger, {"LATITUDE": 91.0}
-    )
-    assert not incomplete
-    assert "14 of 14 variables present" in caption
-    names = {r["name"] for r in rows}
-    assert {"LATITUDE", "LONGITUDE", "DEPTH", "TIME_GPS"} <= names
-    # The required-dimension row carries the same orig_var/orig_dim fields the table reads.
-    dim_row = next(r for r in rows if str(r["name"]).startswith("N_MEASUREMENTS"))
-    assert dim_row["orig_var"] == "—" and dim_row["orig_dim"] == "—"
-    lat = next(r for r in rows if r["name"] == "LATITUDE")
-    assert lat["present"] is True
-    assert lat["valid"] == "91.0"  # pulled from the passed valid-by-name map
-    assert lat["orig_var"] == "latitude"  # basestation source variable
-    assert lat["orig_dim"] == "sg_data_point"  # and its original dimension
-
-
 def test_reconciliation_rows_carry_a_meaning() -> None:
     """Every fate row has Meaning text; the basestation-input total row has none."""
     ds = _dataset()
@@ -188,16 +167,6 @@ def test_reconciliation_rows_carry_a_meaning() -> None:
 
 
 # --- Variables ----------------------------------------------------------------------------
-
-
-def test_variable_groups_put_derived_no_dimension_last():
-    """The converter-built (no original dimension) group is titled and placed last, all derived."""
-    ds = _dataset()
-    ledger = _record.conversion_ledger(ds)
-    groups, _source = conversion._variable_groups_by_original_dimension(ds)
-    title, rows = groups[-1]
-    assert title == "Derived (no basestation dimension)"
-    assert all(row["name"] in ledger["derived"] for row in rows)
 
 
 def test_basestation_rows_flag_values_that_differ_or_are_missing():

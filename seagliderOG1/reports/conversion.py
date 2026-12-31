@@ -41,181 +41,6 @@ from seagliderOG1.reports._vendored import nc_tables
 __all__ = ["render_conversion"]
 
 
-def _variable_groups_by_original_dimension(
-    ds: xr.Dataset,
-) -> tuple[list[tuple[str, list]], str]:
-    """Return ``variables_tables`` groups keyed by each variable's original dimension.
-
-    The vendored ``variables_rows`` groups by the output dimension; here the flat rows are
-    regrouped by each variable's ``original_dimension`` attribute, so the page reads as
-    "where each variable came from" (plan D1).
-
-    Parameters
-    ----------
-    ds : xarray.Dataset
-        An open OG1 dataset.
-
-    Returns
-    -------
-    groups : list of (str, list)
-        ``(original_dimension, rows)`` in sorted order.
-    source : str
-        The builder's caption string.
-
-    """
-    flat, source = nc_tables.variables_rows(
-        ds,
-        is_qc=lambda name, _ds: design.is_qc(name),
-        is_sensor=design.is_sensor,
-        group_by_dims=False,
-        original_name_attrs=design.ORIGINAL_NAME_ATTRS,
-    )
-    rows = flat[0][1] if flat else []
-    no_dim_title = _NO_DIMENSION_GROUP
-    by_dim: dict[str, list] = {}
-    for row in rows:
-        origin = ds[row["name"]].attrs.get("original_dimension")
-        by_dim.setdefault(str(origin) if origin else no_dim_title, []).append(row)
-    # Real basestation dimensions first (name-sorted), then the variables with no
-    # original dimension (built by the converter) last — their full provenance is in
-    # the Derived section.
-    dims = sorted(d for d in by_dim if d != no_dim_title)
-    ordered = [(dim, by_dim[dim]) for dim in dims]
-    if no_dim_title in by_dim:
-        ordered.append((no_dim_title, by_dim[no_dim_title]))
-    return ordered, source
-
-
-_NO_DIMENSION_GROUP = "Derived (no basestation dimension)"
-
-
-def _origin(ds: xr.Dataset, name: str, derived: set[str]) -> tuple[str, str]:
-    """Return ``(original variable, original dimension)`` for an OG1 variable.
-
-    The original variable is the basestation name it came from, or how the converter built it
-    (``"(derived)"`` / ``"(built)"``); a variable kept under its own name shows that name. The
-    original dimension is the basestation dimension it sat on, or ``"—"`` when none is recorded
-    (a derived or built variable).
-
-    Parameters
-    ----------
-    ds : xarray.Dataset
-        An open OG1 dataset.
-    name : str
-        The OG1 variable name.
-    derived : set of str
-        Names the ledger records as derived (built by the converter).
-
-    Returns
-    -------
-    tuple of (str, str)
-        ``(original_variable, original_dimension)``.
-
-    """
-    attrs = ds[name].attrs
-    origin = attrs.get("original_name")
-    dim = str(attrs.get("original_dimension") or "—")
-    if origin and origin != name:
-        return str(origin), dim
-    if name in derived:
-        # A derived variable may still name its source dimension (the GPS variables).
-        return "(derived)", dim
-    if origin == name:
-        return name, dim
-    return "(built)", "—"
-
-
-def _og1_required_rows(
-    ds: xr.Dataset, ledger: dict, valid_by_name: dict[str, float]
-) -> tuple[list[dict[str, object]], str, bool]:
-    """Return the OG1-required tier: one row per required variable, then the required dimension.
-
-    The required names come from :data:`seagliderOG1.vocabularies.OG1_REQUIRED_VARS` (the
-    upstream checker list). A variable present in the file gets its came-from, dims, units and
-    Valid %; an absent one is flagged (the caller ambers it). The caption counts how many of
-    the required names are present and names any that are missing.
-
-    Parameters
-    ----------
-    ds : xarray.Dataset
-        An open OG1 dataset.
-    ledger : dict
-        The parsed ledger (for the derived set).
-    valid_by_name : dict of str to float
-        Valid % per dimensioned variable/coordinate (from the vendored row builders); a
-        required scalar is not in it and shows ``"—"``.
-
-    Returns
-    -------
-    rows : list of dict
-        ``{"name", "present", "orig_var", "orig_dim", "dims", "units", "valid"}`` rows.
-    caption : str
-        The OG1-required count line, naming any missing variables.
-    incomplete : bool
-        True when a required variable or dimension is missing (the caller ambers the caption).
-
-    """
-    derived = set(ledger["derived"])
-    rows: list[dict[str, object]] = []
-    missing: list[str] = []
-    for name in vocabularies.OG1_REQUIRED_VARS:
-        present = name in ds.variables
-        if present:
-            v = ds[name]
-            valid = valid_by_name.get(name)
-            orig_var, orig_dim = _origin(ds, name, derived)
-            rows.append(
-                {
-                    "name": name,
-                    "present": True,
-                    "orig_var": orig_var,
-                    "orig_dim": orig_dim,
-                    "dims": " × ".join(str(d) for d in v.dims) or "(scalar)",
-                    "units": str(v.attrs.get("units", "")),
-                    "valid": f"{valid}" if valid is not None else "—",
-                }
-            )
-        else:
-            missing.append(name)
-            rows.append(
-                {
-                    "name": name,
-                    "present": False,
-                    "orig_var": "—",
-                    "orig_dim": "—",
-                    "dims": "—",
-                    "units": "—",
-                    "valid": "—",
-                }
-            )
-    for dim in vocabularies.OG1_REQUIRED_DIMS:
-        present = dim in ds.dims
-        if not present:
-            missing.append(dim)
-        rows.append(
-            {
-                "name": f"{dim} (dimension)",
-                "present": present,
-                "orig_var": "—",
-                "orig_dim": "—",
-                "dims": f"{ds.sizes[dim]:,}" if present else "—",
-                "units": "—",
-                "valid": "—",
-            }
-        )
-    n_vars = len(vocabularies.OG1_REQUIRED_VARS)
-    have = n_vars - len([m for m in missing if m in vocabularies.OG1_REQUIRED_VARS])
-    caption = f"OG1 required: {have} of {n_vars} variables present"
-    if missing:
-        caption += f" — missing: {', '.join(missing)}"
-    return rows, caption, bool(missing)
-
-
-# Basestation families summarised in the carried-through tier, longest prefix first; the
-# display label and a one-line note on what they are (so the 300-odd leftovers read as a few
-# rows, not a wall of names).
-
-
 def _is_placeholder(value: str) -> bool:
     """Return True for an empty value, ``UNK``, or one whose digits are all zero.
 
@@ -1566,19 +1391,6 @@ def render_conversion(
             if source == "config" and not str(ds.attrs.get(name, "")).strip()
         ]
         ledger = _record.conversion_ledger(ds)
-        groups, _var_source = _variable_groups_by_original_dimension(ds)
-        # OG1-first view, tier 1: the required variables. Valid % for the dimensioned ones
-        # comes from the coordinate rows and the grouped variable rows already built.
-        coord_rows, _coord_source = nc_tables.coords_rows(
-            ds, original_name_attrs=design.ORIGINAL_NAME_ATTRS
-        )
-        valid_by_name = {r["name"]: r["valid_pct"] for r in coord_rows}
-        for _group_title, group_rows in groups:
-            for r in group_rows:
-                valid_by_name[r["name"]] = r["valid_pct"]
-        og1_required, og1_required_caption, og1_required_incomplete = (
-            _og1_required_rows(ds, ledger, valid_by_name)
-        )
         og1_sensors = _og1_sensor_rows(ds)
         calibration_comments = _calibration_comment_rows(ds)
         calibration_columns = (
@@ -1622,7 +1434,6 @@ def render_conversion(
         fate_meanings=dict(_index.FATES)
         | {"derived": "Built by the converter; its inputs are listed."},
         verdict_clauses=verdict_clauses,
-        og1_required_incomplete=og1_required_incomplete,
         og1_sensors=og1_sensors,
         calibration_comments=calibration_comments,
         calibration_columns=calibration_columns,
