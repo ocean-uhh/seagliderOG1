@@ -11,9 +11,9 @@ Migrating to 0.4.0
    ``SIGMA_T``, ``SIGTHETA``, ``THETA``, ``SOUND_VELOCITY``, ``PSAL_RAW``), the OG1-mandatory
    variables, the GPS fix times, the gliderflightOG1 inputs and the ``_QC`` flag of each.
 ``<id>_full.nc``
-   Every variable, as ``<id>.nc`` held before 0.4.0. The conversion record is
-   ``<id>_full_conversion.json``, and the report pages are named after this file
-   (``<id>_full_conversion.html`` and so on).
+   Every variable, as ``<id>.nc`` held before 0.4.0. The conversion record
+   ``<id>_conversion.json`` and the report pages (``<id>_conversion.html`` and so on) keep
+   their 0.3 names and describe this file.
 
 Code that reads a basestation variable passed through under its own name (``log_*``,
 ``gc_*``, ``eng_*``, ``sg_cal_*`` and the like) reads ``<id>_full.nc``. The names in

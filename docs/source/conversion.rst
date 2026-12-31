@@ -30,7 +30,7 @@ changed over time. OG1 is a single, CF-compliant layout for sharing glider data.
   variables listed in ``config/OG1_file_variables.yaml``, and the full file ``<id>_full.nc``,
   which holds every variable (``files=`` in :func:`seagliderOG1.process` writes one of them
   alone);
-* a conversion record ``<id>_full_conversion.json`` beside the full file (what was renamed,
+* a conversion record ``<id>_conversion.json`` beside the full file (what was renamed,
   merged and dropped, and each variable's per-dive presence);
 * optionally the HTML report pages (see :ref:`conversion_page`).
 
@@ -230,7 +230,7 @@ part-way through, or present but off, makes the files disagree. The converter wo
 union of the variables, so the OG1 file has one variable where the inputs had it on some dives
 and not others, and cannot say which dives that was.
 
-``seagliderOG1.process`` (and the ``process`` CLI) records this in ``<id>_full_conversion.json``
+``seagliderOG1.process`` (and the ``process`` CLI) records this in ``<id>_conversion.json``
 beside the full file. For each basestation variable it gives the runs of dives it is *present* in (the
 variable exists in the file) and *valid* in (present, with at least one non-missing value). The
 conversion record also lists the input files, records the ``dives``, ``platform`` and ``institutions`` values

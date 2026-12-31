@@ -113,3 +113,10 @@ def test_gps_step_says_depth_stays_missing(sg271):
     assert "DEPTH 0" not in gps["rule"]
     fixes = ~ds["LATITUDE_GPS"].isnull()
     assert ds["DEPTH"].where(fixes, drop=True).isnull().all()
+
+
+def test_losses_text():
+    """One line for the masthead and the tile: kinds, items, and kinds not recorded."""
+    assert processing.losses_text([{"count": 0}, {"count": 0}]) == "none"
+    rows = [{"count": 3}, {"count": 0}, {"count": None}, {"count": 2}]
+    assert processing.losses_text(rows) == "2 kinds, 5 items; 1 not recorded"

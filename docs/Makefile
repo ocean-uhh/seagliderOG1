@@ -26,7 +26,7 @@ report:
 	  id=$$(python -c "import seagliderOG1.readers as r; print(r.SAMPLE_ID)") && \
 	  rm -rf docs/source/_static/demo && mkdir -p docs/source/_static/demo && \
 	  cp "$$tmp/$${id}"_*.html docs/source/_static/demo/ && \
-	  cp "$$tmp/$${id}_full_conversion.html" docs/source/_static/demo/index.html && \
+	  cp "$$tmp/$${id}_conversion.html" docs/source/_static/demo/index.html && \
 	  rm -rf "$$tmp" && \
 	  echo "regenerated docs/source/_static/demo/ ($$(ls docs/source/_static/demo | wc -l | tr -d ' ') pages)"
 

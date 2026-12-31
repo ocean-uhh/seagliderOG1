@@ -268,8 +268,28 @@ def write_record(path: str | Path, attrs: dict, contents: dict) -> Path:
     return target
 
 
+def report_stem(path: str | Path) -> str:
+    """Return the name the report pages and the conversion record are built from.
+
+    The file's stem without ``_full``, so the OG1 file ``<id>.nc`` and the full file
+    ``<id>_full.nc`` share one record ``<id>_conversion.json`` and one set of pages.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        The OG1 file, the full file or a draft.
+
+    Returns
+    -------
+    str
+        ``<id>`` for ``<id>.nc`` and ``<id>_full.nc``; ``<id>_draft`` for a draft.
+
+    """
+    return Path(path).stem.removesuffix("_full")
+
+
 def page_path(path: str | Path, kind: str) -> Path:
-    """Return a report page beside an OG1 file: ``<stem>_<kind>.html``.
+    """Return a report page beside an OG1 file: ``<id>_<kind>.html``.
 
     The one place the report pages' names are built (``conversion``, ``variables``,
     ``processing``, ``phase``).
@@ -286,12 +306,11 @@ def page_path(path: str | Path, kind: str) -> Path:
     pathlib.Path
         The path, in the same directory as ``path``.
     """
-    path = Path(path)
-    return path.with_name(f"{path.stem}_{kind}.html")
+    return Path(path).with_name(f"{report_stem(path)}_{kind}.html")
 
 
 def phase_page_path(path: str | Path) -> Path:
-    """Return the phase page beside an OG1 file: ``<stem>_phase.html``.
+    """Return the phase page beside an OG1 file: ``<id>_phase.html``.
 
     Parameters
     ----------
@@ -328,7 +347,7 @@ def full_path(path: str | Path) -> Path:
 
 
 def conversion_path(path: str | Path, suffix: str) -> Path:
-    """Return a conversion output beside an OG1 file: ``<stem>_conversion<suffix>``.
+    """Return a conversion output beside an OG1 file: ``<id>_conversion<suffix>``.
 
     The one place the names of the conversion record (``.json``) and the conversion
     page (``.html``) are built.
@@ -346,8 +365,7 @@ def conversion_path(path: str | Path, suffix: str) -> Path:
         The path, in the same directory as ``path``.
 
     """
-    path = Path(path)
-    return path.with_name(f"{path.stem}_conversion{suffix}")
+    return Path(path).with_name(f"{report_stem(path)}_conversion{suffix}")
 
 
 def _storable_attribute(value: object) -> bool:

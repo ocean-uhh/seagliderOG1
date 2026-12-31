@@ -79,14 +79,14 @@ def page_target(
     Returns
     -------
     pathlib.Path
-        ``<stem>_conversion.html`` beside the file, in DIR, or in ``ROOT/<stem>/``.
+        ``<id>_conversion.html`` beside the file, in DIR, or in ``ROOT/<id>/``.
 
     """
     from seagliderOG1 import writers
 
     name = writers.conversion_path(nc_path, ".html").name
     if report_dir:
-        return pathlib.Path(report_dir) / nc_path.stem / name
+        return pathlib.Path(report_dir) / writers.report_stem(nc_path) / name
     if output_dir:
         return pathlib.Path(output_dir) / name
     return nc_path.with_name(name)

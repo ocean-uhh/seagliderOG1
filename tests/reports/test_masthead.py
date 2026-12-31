@@ -36,6 +36,25 @@ def test_title_and_facts(sg271):
     assert "seagliderOG1 version" not in facts
 
 
+def test_masthead_counts_match_the_summary(sg271):
+    """The masthead's losses and conformance read what the Summary tile and verdict read."""
+    page = writers.conversion_path(sg271, ".html").read_text(encoding="utf-8")
+    facts = {
+        label: value
+        for label, value, _warn in _masthead.masthead(sg271, "conversion")["facts"]
+    }
+    assert facts["Losses"].removeprefix("⚠ ") in page.split("Losses</dt><dd>")[1]
+    assert facts["OG1 conformance"] == "every mandatory item met"
+    assert "OG1 mandatory complete" in page
+    assert page.index("Verdict:") < page.index("How to read this report")
+
+
+def test_minutes_never_read_sixty():
+    """A coordinate a hair under a whole degree rounds up to it."""
+    assert _masthead._degrees_minutes(64.99999, "N", "S", 2) == "65° 00.00′ N"
+    assert _masthead._degrees_minutes(-72.98, "N", "S", 2) == "72° 58.80′ S"
+
+
 def test_every_page_type_and_title_override(sg271):
     """Every page has its own type label; a title passed in replaces the built one."""
     for kind, (label, _subtitle, _role) in _masthead.PAGE_TYPES.items():
@@ -45,8 +64,8 @@ def test_every_page_type_and_title_override(sg271):
 
 def test_nav_rows_and_inventory(sg271):
     """Pages and Provenance rows, then the inventory strip: the dive files (linking to the
-    Basestation page) and the OG1 file (linking to its OG1 format page, current there); a
-    draft keeps the dive files but has no OG1 pill."""
+    Basestation page), the full file (linking to the Variables page) and the OG1 file
+    (linking to its OG1 format page, current there); a draft keeps the dive files only."""
     nav = _pages.page_nav(sg271, "variables")
     assert [row["label"] for row in nav["rows"]] == ["Pages:", "Provenance:"]
     labels = [p["label"] for row in nav["rows"] for p in row["pills"]]
@@ -58,12 +77,17 @@ def test_nav_rows_and_inventory(sg271):
             "href": writers.page_path(sg271, "basestation").name,
         },
         {
-            "state": "link",
+            "state": "current",
             "label": sg271.name,
+            "href": writers.page_path(sg271, "variables").name,
+        },
+        {
+            "state": "link",
+            "label": sg271.name.removesuffix("_full.nc") + ".nc",
             "href": writers.page_path(sg271, "og1").name,
         },
     ]
-    assert _pages.page_nav(sg271, "og1")["inventory"][1]["state"] == "current"
+    assert _pages.page_nav(sg271, "og1")["inventory"][2]["state"] == "current"
     assert _pages.page_nav(sg271, "basestation")["inventory"][0]["state"] == "current"
     draft = _pages.page_nav(sg271, "conversion", draft=True)["inventory"]
     assert [p["label"] for p in draft] == ["p2710001–0003.nc"]
@@ -92,3 +116,10 @@ def test_strip_cells_shade_numbers_and_alternate_text():
     cells, _legend = og1.strip_cells([1, 2, 3], ["a", "a", "b"])
     assert [c["fill"] for c in cells] == list(og1.STRIP_RUN_SHADES)
     assert cells[0]["title"] == "dives 1–2: a"
+
+
+def test_variables_page_opens_without_passthrough_rows(sg271):
+    """Each fate chip but passthrough starts pressed, so passthrough rows start hidden."""
+    page = writers.page_path(sg271, "variables").read_text(encoding="utf-8")
+    assert 'data-fate="passthrough" aria-pressed="false"' in page
+    assert 'data-fate="renamed" aria-pressed="true"' in page

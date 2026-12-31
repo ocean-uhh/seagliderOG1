@@ -30,12 +30,15 @@ def both(tmp_path_factory: pytest.TempPathFactory) -> tuple[pathlib.Path, pathli
 
 
 def test_both_files_are_written_with_the_record_beside_the_full_file(both):
-    """The default writes ``<id>.nc`` and ``<id>_full.nc``; the record belongs to the full."""
+    """The default writes ``<id>.nc`` and ``<id>_full.nc`` and one ``<id>_conversion.json``."""
     og1, full = both
     assert og1.exists() and full.exists()
     assert full.name == f"{og1.stem}_full.nc"
+    assert writers.conversion_path(full, ".json") == writers.conversion_path(
+        og1, ".json"
+    )
+    assert writers.conversion_path(full, ".json").name == f"{og1.stem}_conversion.json"
     assert writers.conversion_path(full, ".json").exists()
-    assert not writers.conversion_path(og1, ".json").exists()
 
 
 def test_og1_file_holds_the_listed_variables_with_the_full_files_values(both):

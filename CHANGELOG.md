@@ -24,6 +24,8 @@ old → new API table and output-format detail for the 0.1.0 break are in the mi
 
 ### Fixed
 
+- `DEPLOYMENT_LATITUDE`, `DEPLOYMENT_LONGITUDE` and `DEPLOYMENT_TIME` now have their OG1 attributes, including `units` and `standard_name` (#165).
+- Report pages agree on loss and OG1 conformance counts, and show `DEPLOYMENT_TIME` as a date (#165).
 - Time units are written `seconds since 1970-01-01T00:00:00Z`, and `TIME` has no `_FillValue` (#160).
 - Integers are narrowed only when the type holds their minimum as well as their maximum; GPS positions and values of 2**24 or more stay float64 (#160).
 - `DENSITY` comment says in-situ density, not "raw, uncorrected salinity" (#160).

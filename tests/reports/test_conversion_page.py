@@ -11,7 +11,7 @@ import netCDF4
 import numpy as np
 import yaml
 
-from seagliderOG1 import _convert, readers, vocabularies
+from seagliderOG1 import _convert, readers, vocabularies, writers
 from seagliderOG1.reports import _record, conversion, phase
 
 script_dir = pathlib.Path(__file__).parent.parent.absolute()
@@ -148,35 +148,14 @@ def test_verdict_counts_required_variables_and_meanings_name_sections():
     """Mandatory covers variables too; Meaning texts name sections, not numbers."""
     recon = [("Renamed", "1", "x"), ("Basestation inputs", "1", "")]
     ledger = {"dropped": [], "removed": []}
-    clause = conversion._verdict_clauses(recon, ledger, False, True)[-1]
-    assert clause == {"text": "OG1 mandatory incomplete (variables)", "bad": True}
-    clause = conversion._verdict_clauses(recon, ledger, False, False)[-1]
+    clause = conversion._verdict_clauses(recon, ledger, ["PLATFORM_MODEL"])[-1]
+    assert clause == {"text": "OG1 mandatory: 1 not met (PLATFORM_MODEL)", "bad": True}
+    clause = conversion._verdict_clauses(recon, ledger, [])[-1]
     assert clause == {"text": "OG1 mandatory complete", "bad": False}
     ds = _dataset()
     ledger = _record.conversion_ledger(ds)
     rows, _caption = conversion._reconciliation(ds, ledger)
     assert not any("§" in meaning for _label, _count, meaning in rows)
-
-
-def test_og1_required_rows_all_present_on_demo() -> None:
-    """The OG1-required tier lists the checker's 14 names + the dimension, all present on demo."""
-    ds = _dataset()
-    ledger = _record.conversion_ledger(ds)
-    rows, caption, incomplete = conversion._og1_required_rows(
-        ds, ledger, {"LATITUDE": 91.0}
-    )
-    assert not incomplete
-    assert "14 of 14 variables present" in caption
-    names = {r["name"] for r in rows}
-    assert {"LATITUDE", "LONGITUDE", "DEPTH", "TIME_GPS"} <= names
-    # The required-dimension row carries the same orig_var/orig_dim fields the table reads.
-    dim_row = next(r for r in rows if str(r["name"]).startswith("N_MEASUREMENTS"))
-    assert dim_row["orig_var"] == "—" and dim_row["orig_dim"] == "—"
-    lat = next(r for r in rows if r["name"] == "LATITUDE")
-    assert lat["present"] is True
-    assert lat["valid"] == "91.0"  # pulled from the passed valid-by-name map
-    assert lat["orig_var"] == "latitude"  # basestation source variable
-    assert lat["orig_dim"] == "sg_data_point"  # and its original dimension
 
 
 def test_reconciliation_rows_carry_a_meaning() -> None:
@@ -188,16 +167,6 @@ def test_reconciliation_rows_carry_a_meaning() -> None:
 
 
 # --- Variables ----------------------------------------------------------------------------
-
-
-def test_variable_groups_put_derived_no_dimension_last():
-    """The converter-built (no original dimension) group is titled and placed last, all derived."""
-    ds = _dataset()
-    ledger = _record.conversion_ledger(ds)
-    groups, _source = conversion._variable_groups_by_original_dimension(ds)
-    title, rows = groups[-1]
-    assert title == "Derived (no basestation dimension)"
-    assert all(row["name"] in ledger["derived"] for row in rows)
 
 
 def test_basestation_rows_flag_values_that_differ_or_are_missing():
@@ -641,7 +610,9 @@ def test_config_suggestions_on_the_page(tmp_path):
         report=True,
         files="full",
     )
-    html = (tmp_path / f"{path.stem}_conversion.html").read_text(encoding="utf-8")
+    html = (tmp_path / writers.page_path(path, "conversion").name).read_text(
+        encoding="utf-8"
+    )
     assert "mission.yaml against the data" in html
     assert "2 dives converted, 4 to 5." in html
     assert ">dives: [4, 9]</textarea>" in html and ">dives: [4, 5]</textarea>" in html

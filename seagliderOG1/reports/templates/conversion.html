@@ -57,8 +57,9 @@ details.fold > summary { cursor: pointer; font-weight: 600; margin: 0.6rem 0; }
 {{ mh.jump_nav(secs) }}
 <section id="summary">
 <h2>{{ secs.mark["summary"] }} Summary</h2>
-<div class="howto"><p><strong>How to read this report.</strong> The tiles say whether the conversion is complete. <a href="#losses">Losses</a> lists what did <em>not</em> reach the OG1 file in the same form; empty means lossless. The <a href="{{ variables_href }}">Variables</a> page finds any variable by its basestation or OG1 name; the <a href="{{ processing_href }}">Processing</a> page lists every step in the order it ran{% if phase_href %}; the <a href="{{ phase_href }}">Phase</a> page shows how PHASE was assigned{% endif %}. Terms are in the <a href="#glossary">glossary</a>.</p></div>
-<p class="caption">Counts from the OG1 file and the conversion record beside it{% if not record_present %}, which was not found, so the basestation counts read "not recorded"{% endif %}. <strong>Highlight rule:</strong> a tile is marked when its count is short (inputs not all accounted for, a dive record missing) or when any loss applies.</p>
+<p class="verdict"><strong>Verdict:</strong> {% for c in verdict_clauses %}<span{% if c.bad %} class="cell-bad"{% endif %}>{{ c.text }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<div class="howto"><p><strong>How to read this report.</strong> The tiles say whether the conversion is complete. <a href="#losses">Losses</a> lists what did <em>not</em> reach the files in the same form; empty means lossless. The <a href="{{ variables_href }}">Variables</a> page finds any variable by its basestation or OG1 name; the <a href="{{ processing_href }}">Processing</a> page lists every step in the order it ran{% if phase_href %}; the <a href="{{ phase_href }}">Phase</a> page shows how PHASE was assigned{% endif %}. Terms are in the <a href="#glossary">glossary</a>.</p></div>
+<p class="caption">Counts from {% if og1_count %}the full file, which holds every variable (the OG1 file holds {{ og1_count }} of its data variables), {% else %}the file {% endif %}and the conversion record beside it{% if not record_present %}, which was not found, so the basestation counts read "not recorded"{% endif %}. <strong>Highlight rule:</strong> a tile is marked when its count is short (inputs not all accounted for, a dive record missing) or when any loss applies.</p>
 <dl class="tiles">
 {%- for t in tiles %}<div class="tile{% if t.bad %} bad{% endif %}"><dt>{{ t.label }}</dt><dd>{{ t.value }}</dd></div>{% endfor %}
 </dl>
@@ -66,7 +67,6 @@ details.fold > summary { cursor: pointer; font-weight: 600; margin: 0.6rem 0; }
 <div class="stage-pills">
 {%- for s in stages %}<a class="stage-pill stage-{{ s.state }}" href="{{ processing_href }}#step-{{ s.first }}">{{ s.label }}</a>{% if not loop.last %}<span class="stage-sep">›</span>{% endif %}{% endfor %}
 </div>
-<p class="caption verdict">{% for c in verdict_clauses %}<span{% if c.bad %} class="cell-bad"{% endif %}>{{ c.text }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </section>
 
 {%- if draft_snippets %}

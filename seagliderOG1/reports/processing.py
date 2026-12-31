@@ -555,6 +555,32 @@ def losses(record: Mapping | None, rows: Sequence[VariableRow]) -> list[Loss]:
     ]
 
 
+def losses_text(loss_rows: Sequence[Loss]) -> str:
+    """Return the one-line count of losses that the masthead and the Summary tile share.
+
+    Parameters
+    ----------
+    loss_rows : sequence of Loss
+        The output of :func:`losses`.
+
+    Returns
+    -------
+    str
+        ``"none"``, or e.g. ``"5 kinds, 177 items; 3 not recorded"``: the kinds that touch
+        a variable, how many variables they touch, and the kinds the conversion does not
+        record.
+
+    """
+    counted = [ll for ll in loss_rows if ll["count"]]
+    unknown = [ll for ll in loss_rows if ll["count"] is None]
+    if not counted and not unknown:
+        return "none"
+    touched = sum(ll["count"] or 0 for ll in loss_rows)
+    return f"{len(counted)} kinds, {touched} items" + (
+        f"; {len(unknown)} not recorded" if unknown else ""
+    )
+
+
 def flight_rows(rows: Sequence[VariableRow]) -> list[dict]:
     """Return the flight-model panel: each flight variable, where it went, and its form.
 

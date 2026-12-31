@@ -208,11 +208,11 @@ def test_process_mission_dives_and_keep_variables(tmp_path: pathlib.Path) -> Non
 
 
 def test_process_mission_report_writes_the_page(tmp_path: pathlib.Path) -> None:
-    """report=True writes <id>_full_conversion.html beside the files; an existing page is
+    """report=True writes <id>_conversion.html beside the files; an existing page is
     refused."""
     path = _convert._convert_mission(_SG005, tmp_path, dives=(1, 1), report=True)
     full = writers.full_path(path)
-    page = tmp_path / f"{full.stem}_conversion.html"
+    page = tmp_path / writers.page_path(full, "conversion").name
     assert page.is_file()
     assert path.stem in page.read_text(encoding="utf-8")
 
@@ -234,7 +234,7 @@ def test_process_mission_report_dir_checks_the_page_before_writing(
         _SG005, out, dives=(1, 1), report=True, report_dir=site
     )
     full = writers.full_path(path)
-    page = site / full.stem / f"{full.stem}_conversion.html"
+    page = site / writers.report_stem(full) / writers.page_path(full, "conversion").name
     assert page.is_file()
     assert not list(out.glob("*.html"))
     path.unlink()
